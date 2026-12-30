@@ -2,6 +2,10 @@ url: https://kaipingyang.github.io/sasonr.ods/
 template:
   bootstrap: 5
 reference:
+- title: ODS output
+  desc: The output of the ODS destinations.
+  contents:
+  - sas_ods_html
 - title: Internal
   contents:
   - has_keyword("internal")
