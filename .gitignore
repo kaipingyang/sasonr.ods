@@ -1,0 +1,9 @@
+.claude/
+.Rproj.user/
+.Rhistory
+.RData
+.Renviron
+*.Rproj
+.Rcheck/
+*.tar.gz
+docs/

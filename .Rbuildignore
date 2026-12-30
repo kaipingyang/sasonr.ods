@@ -1,0 +1,13 @@
+^\.claude$
+^docs$
+^pkgdown$
+^_pkgdown\.yml$
+^README\.md$
+^.*\.Rproj$
+^\.Rproj\.user$
+^LICENSE\.md$
+^air\.toml$
+^cran-comments\.md$
+^src/.*\.o$
+^src/.*\.so$
+^src/.*\.dll$

@@ -1,0 +1,7 @@
+url: https://kaipingyang.github.io/sasonr.ods/
+template:
+  bootstrap: 5
+reference:
+- title: Internal
+  contents:
+  - has_keyword("internal")

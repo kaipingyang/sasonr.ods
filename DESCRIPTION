@@ -1,0 +1,33 @@
+Package: sasonr.ods
+Title: ODS Output, Styles and Renderers for 'sasonr'
+Version: 0.0.0.9000
+Authors@R: person("Kaiping", "Yang", role = c("aut", "cre", "cph"), email = "1260146556@qq.com")
+Description: The ODS output layer of 'sasonr': ODS tables and the render
+    model, style definitions, and the listing, HTML and RTF renderers.
+    Inspired by the public SAS 9.4 documentation, it implements similar
+    output in R to help SAS programmers work in R more easily. Features it
+    does not support fail loud instead of being approximated.
+    Compatibility with SAS is not guaranteed. sasonr.ods is not affiliated
+    with, endorsed by, or sponsored by SAS Institute Inc. SAS is a registered
+    trademark of SAS Institute Inc.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Depends:
+    R (>= 4.3.0)
+Imports:
+    rlang,
+    S7,
+    sasonr.functions,
+    sasonr.lang,
+    stringi,
+    tibble,
+    utils,
+    vctrs
+Suggests:
+    testthat (>= 3.0.0),
+    withr
+Config/testthat/edition: 3
+Roxygen: list(markdown = TRUE)
+Config/roxygen2/version: 8.1.2
+URL: https://kaipingyang.github.io/sasonr.ods/
+BugReports: https://github.com/kaipingyang/sasonr.ods/issues
