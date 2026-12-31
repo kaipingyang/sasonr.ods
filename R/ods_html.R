@@ -1211,6 +1211,11 @@ S7::method(sas_ods_html, sas_ods_table) <- sas_ods_html.sas_ods_table
 
 #' @export
 sas_ods_html.list <- function(x, file = NULL) {
+  # only a bare list of ODS tables: an empty list and the data list of a
+  # procedure result (`sasonr_ods_data`) are not table collections
+  if (length(x) == 0L || !all(vapply(x, ods_table_is, logical(1)))) {
+    return(sas_ods_html.default(x, file))
+  }
   sas_ods_html(structure(x, class = "sasonr_ods_list"), file)
 }
 

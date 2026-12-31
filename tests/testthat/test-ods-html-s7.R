@@ -261,3 +261,13 @@ test_that("a result whose tables are S7 tables gives the same HTML", {
   new <- result(list(ods_html_test_new(), ods_html_test_freq_new()))
   expect_identical(sas_ods_html(new), sas_ods_html(old))
 })
+
+test_that("only a bare list of ODS tables is rendered as a table collection", {
+  ods_html_test_provider()
+  expect_error(sas_ods_html(list()), class = "sasonr_error")
+  expect_error(sas_ods_html(list(list(x = 1))), class = "sasonr_error")
+  # the data list of a procedure result is not a table collection
+  data <- structure(list(Summary = tibble::tibble(x = 1)), class = c("sasonr_ods_data", "list"))
+  expect_error(sas_ods_html(data), class = "sasonr_error")
+  expect_true(grepl("<html", sas_ods_html(list(ods_html_test_new())), fixed = TRUE))
+})
