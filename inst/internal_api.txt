@@ -1,5 +1,5 @@
 # Internal exports of sasonr.ods used by sasonr.
-# 47 names: 40 internal exports listed in R/internal-exports.R, three
+# 52 names: 45 internal exports listed in R/internal-exports.R, three
 # internal exports with their own topic (ods_table_data, ods_table_get,
 # ods_table_is) and four public exports used by the core (sas_ods_html, sas_rt_lst_c,
 # sas_rt_print_file, ods_register). Every name is exported by sasonr.ods
@@ -48,8 +48,13 @@ render_join_lines
 render_rows
 rtf_write_document
 sas_ods_html
+sas_ods_by
+sas_ods_cols
+sas_ods_context
+sas_ods_header
 sas_rt_lst_c
 sas_rt_print_file
+sas_table_template
 tab_layout_fail
 validate_sasonr_ods_table
 validate_sasonr_render_table

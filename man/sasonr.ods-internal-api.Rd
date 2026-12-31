@@ -31,6 +31,11 @@
 \alias{proc_right_align}
 \alias{proc_value_text}
 \alias{render_cell_lines}
+\alias{sas_ods_by}
+\alias{sas_ods_cols}
+\alias{sas_ods_context}
+\alias{sas_ods_header}
+\alias{sas_table_template}
 \alias{render_cell_positions}
 \alias{render_cells}
 \alias{render_cols}
