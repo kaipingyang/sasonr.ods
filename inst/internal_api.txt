@@ -1,9 +1,10 @@
 # Internal exports of sasonr.ods used by sasonr.
-# 46 names: 42 internal exports listed in R/internal-exports.R
-# and four public exports used by the core (sas_ods_html, sas_rt_lst_c,
+# 47 names: 40 internal exports listed in R/internal-exports.R, three
+# internal exports with their own topic (ods_table_data, ods_table_get,
+# ods_table_is) and four public exports used by the core (sas_ods_html, sas_rt_lst_c,
 # sas_rt_print_file, ods_register). Every name is exported by sasonr.ods
 # and imported by the core through NAMESPACE import(sasonr.ods).
-# The 42 internal names are aliases of the sasonr.ods-internal-api topic,
+# The 40 internal names are aliases of the sasonr.ods-internal-api topic,
 # which carries @keywords internal.
 hc
 html_document
@@ -34,6 +35,7 @@ ods_register
 ods_style
 ods_table_data
 ods_table_get
+ods_table_is
 proc_right_align
 proc_value_text
 render_cell_lines

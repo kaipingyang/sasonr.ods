@@ -3,8 +3,16 @@
 # attribute bags are the template options of the S7 table; the context fields
 # are on its context object.
 
+#' @rdname ods_table_get
+#' @export
 ods_table_data <- function(tbl) {
   if (S7::S7_inherits(tbl, sas_ods_table)) tbl@data else tbl
+}
+
+#' @rdname ods_table_get
+#' @export
+ods_table_is <- function(tbl) {
+  S7::S7_inherits(tbl, sas_ods_table) || inherits(tbl, "sasonr_ods_table")
 }
 
 ods_table_by_legacy <- function(by) {
@@ -21,7 +29,7 @@ ods_table_by_legacy <- function(by) {
   out
 }
 
-#' Read one field of an ODS table
+#' Read an ODS table through either table class
 #'
 #' Works for the legacy `sasonr_ods_table` (the attributes of the tibble) and
 #' for the S7 `sas_ods_table` (its properties, the template fields and the
