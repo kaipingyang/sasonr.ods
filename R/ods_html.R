@@ -1199,6 +1199,13 @@ sas_ods_html.sas_ods_table <- function(x, file = NULL) {
 S7::method(sas_ods_html, sas_ods_table) <- sas_ods_html.sas_ods_table
 
 #' @export
+sas_ods_html.sas_ods <- function(x, file = NULL) {
+  sas_ods_html(x@tables, file = file)
+}
+
+S7::method(sas_ods_html, sas_ods) <- sas_ods_html.sas_ods
+
+#' @export
 sas_ods_html.list <- function(x, file = NULL) {
   # only a bare list of ODS tables: an empty list and the data list of a
   # procedure result (`sasonr_ods_data`) are not table collections
