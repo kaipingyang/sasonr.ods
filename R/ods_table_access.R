@@ -79,3 +79,53 @@ ods_table_get <- function(tbl, field, default = NULL) {
   )
   if (is.null(val)) default else val
 }
+
+#' @rdname ods_table_get
+#' @export
+ods_table_set <- function(tbl, field, value) {
+  if (!S7::S7_inherits(tbl, sas_ods_table)) {
+    attr(tbl, field) <- value
+    return(tbl)
+  }
+  switch(
+    field,
+    name = {
+      tbl@name <- value
+      tbl
+    },
+    label = {
+      tbl@label <- value
+      tbl
+    },
+    path = {
+      tbl@path <- value
+      tbl
+    },
+    by = {
+      if (!is.null(value) && !S7::S7_inherits(value, sas_ods_by)) {
+        value <- sas_ods_by(
+          values = value$values %||% list(),
+          text = value$text %||% "",
+          group = value$group,
+          info = value$info
+        )
+      }
+      tbl@by <- value
+      tbl
+    },
+    proc = {
+      tbl@context <- S7::set_props(tbl@context, proc = value)
+      tbl
+    },
+    template = {
+      tbl@template <- S7::set_props(tbl@template, kind = value)
+      tbl
+    },
+    {
+      opts <- tbl@template@options
+      opts[[field]] <- value
+      tbl@template <- S7::set_props(tbl@template, options = opts)
+      tbl
+    }
+  )
+}

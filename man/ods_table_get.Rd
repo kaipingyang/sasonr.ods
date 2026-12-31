@@ -4,6 +4,7 @@
 \alias{ods_table_data}
 \alias{ods_table_is}
 \alias{ods_table_get}
+\alias{ods_table_set}
 \title{Read an ODS table through either table class}
 \usage{
 ods_table_data(tbl)
@@ -11,6 +12,8 @@ ods_table_data(tbl)
 ods_table_is(tbl)
 
 ods_table_get(tbl, field, default = NULL)
+
+ods_table_set(tbl, field, value)
 }
 \arguments{
 \item{tbl}{An ODS table.}
