@@ -275,15 +275,27 @@ test_that("template validation covers kind, columns, header, display, rows and o
     "align"
   )
   expect_error(
-    mk(header = sasonr.ods:::sas_ods_header(
-      level = 1L, text = list("h"), span = 1L, columns = list("zz"), role = "var"
-    )),
+    mk(
+      header = sasonr.ods:::sas_ods_header(
+        level = 1L,
+        text = list("h"),
+        span = 1L,
+        columns = list("zz"),
+        role = "var"
+      )
+    ),
     "header"
   )
   expect_error(
-    mk(header = sasonr.ods:::sas_ods_header(
-      level = 0L, text = list("h"), span = 1L, columns = list("x"), role = "var"
-    )),
+    mk(
+      header = sasonr.ods:::sas_ods_header(
+        level = 0L,
+        text = list("h"),
+        span = 1L,
+        columns = list("x"),
+        role = "var"
+      )
+    ),
     "header"
   )
   expect_error(mk(display = data.frame(grp = 1, x = 2)), "display")
@@ -333,17 +345,29 @@ test_that("context validation names the bad property", {
   expect_error(ctx(escapechar = "ab"), "escapechar")
   expect_error(ctx(line = -1L), "line")
   expect_error(
-    ctx(title_runs = data.frame(
-      line = 1L, seg = 1L, just = "x", kind = "text", text = "a",
-      stringsAsFactors = FALSE
-    )),
+    ctx(
+      title_runs = data.frame(
+        line = 1L,
+        seg = 1L,
+        just = "x",
+        kind = "text",
+        text = "a",
+        stringsAsFactors = FALSE
+      )
+    ),
     "title_runs"
   )
   expect_error(
-    ctx(footnote_runs = data.frame(
-      line = 1L, seg = 1L, just = "c", kind = "field", text = "bogus",
-      stringsAsFactors = FALSE
-    )),
+    ctx(
+      footnote_runs = data.frame(
+        line = 1L,
+        seg = 1L,
+        just = "c",
+        kind = "field",
+        text = "bogus",
+        stringsAsFactors = FALSE
+      )
+    ),
     "footnote_runs"
   )
   expect_error(ctx(listing = list(bogus = 1)), "listing")
@@ -431,12 +455,20 @@ test_that("style validation covers elements, fonts, colours and the parent", {
     "colors"
   )
   fonts <- data.frame(
-    slot = 1L, family = "roman", pitch = 2L, charset = 0L, name = "Times",
+    slot = 1L,
+    family = "roman",
+    pitch = 2L,
+    charset = 0L,
+    name = "Times",
     stringsAsFactors = FALSE
   )
   colors <- data.frame(index = 1L, red = 0L, green = 0L, blue = 0L)
   st2 <- sasonr.ods:::sas_style_new(
-    "Custom", elements = el, fonts = fonts, colors = colors, parent = "RTF"
+    "Custom",
+    elements = el,
+    fonts = fonts,
+    colors = colors,
+    parent = "RTF"
   )
   expect_identical(st2@fonts, fonts)
   expect_identical(st2@colors, colors)

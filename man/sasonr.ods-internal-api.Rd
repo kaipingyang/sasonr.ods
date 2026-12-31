@@ -31,6 +31,8 @@
 \alias{proc_right_align}
 \alias{proc_value_text}
 \alias{render_cell_lines}
+\alias{ods_table_data}
+\alias{ods_table_get}
 \alias{render_cell_positions}
 \alias{render_cells}
 \alias{render_cols}

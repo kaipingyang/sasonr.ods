@@ -760,9 +760,10 @@ sas_ods_by <- new_class(
   properties = list(
     values = class_list,
     text = class_character,
-    group = class_any
+    group = class_any,
+    info = class_any
   ),
-  constructor = function(values = list(), text = "", group = NULL) {
+  constructor = function(values = list(), text = "", group = NULL, info = NULL) {
     if (is.numeric(group)) {
       group <- sas_ods_as_integer(group)
     }
@@ -770,7 +771,8 @@ sas_ods_by <- new_class(
       S7_object(),
       values = values,
       text = text,
-      group = group
+      group = group,
+      info = info
     )
   },
   validator = function(self) {
@@ -791,6 +793,9 @@ sas_ods_by <- new_class(
       if (!ok) {
         out <- c(out, "`group` must be NULL or one non-missing value")
       }
+    }
+    if (!is.null(self@info) && !is.list(self@info)) {
+      out <- c(out, "`info` must be NULL or a list")
     }
     out
   }

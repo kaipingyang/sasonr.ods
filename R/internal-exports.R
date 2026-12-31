@@ -13,6 +13,7 @@
 #' @aliases lst_lines_up lst_marked lst_page_break lst_paginate lst_sub lst_text lst_title_mark
 #' @aliases lst_unit new_sasonr_ods_table new_sasonr_render_table ods_cell_style ods_cols
 #' @aliases ods_header ods_style proc_right_align proc_value_text render_cell_lines
+#' @aliases ods_table_data ods_table_get
 #' @aliases render_cell_positions render_cells render_cols render_html_grid render_html_output
 #' @aliases render_join_lines render_rows rtf_write_document tab_layout_fail
 #' @aliases validate_sasonr_ods_table validate_sasonr_render_table
@@ -44,6 +45,8 @@ NULL
 #' @export ods_cell_style
 #' @export ods_cols
 #' @export ods_header
+#' @export ods_table_data
+#' @export ods_table_get
 #' @export ods_style
 #' @export proc_right_align
 #' @export proc_value_text
