@@ -115,35 +115,35 @@ validate_sasonr_ods_table <- function(x) {
     bad("not a tibble of class sasonr_ods_table")
   }
   for (a in c("name", "label", "path", "proc", "template")) {
-    v <- attr(x, a, exact = TRUE)
+    v <- ods_table_get(x, a)
     if (!is.character(v) || length(v) != 1L || is.na(v)) bad(paste0("`", a, "` must be one string"))
   }
-  by <- attr(x, "by", exact = TRUE)
+  by <- ods_table_get(x, "by")
   if (!is.null(by) && !(is.list(by) && all(c("values", "text") %in% names(by)))) {
     bad("`by` must be NULL or list(values, text)")
   }
-  cols <- attr(x, "cols", exact = TRUE)
+  cols <- ods_table_get(x, "cols")
   need <- c("name", "label", "format", "hidden", "role", "var", "stat", "info")
   if (!is.data.frame(cols) || !all(need %in% names(cols))) {
     bad("`cols` must have the columns name, label, format, hidden, role, var, stat, info")
   }
-  if (!identical(cols$name, names(x))) {
+  if (!identical(cols$name, names(ods_table_data(x)))) {
     bad("`cols$name` must list the table columns in order")
   }
   if (!all(cols$role %in% ods_table_roles)) {
     bad("unknown column role")
   }
-  header <- attr(x, "header", exact = TRUE)
+  header <- ods_table_get(x, "header")
   if (
     !is.data.frame(header) || !all(c("level", "text", "span", "columns", "role") %in% names(header))
   ) {
     bad("`header` must have the columns level, text, span, columns, role")
   }
   hc <- unlist(header$columns, use.names = FALSE)
-  if (!all(hc %in% names(x))) {
+  if (!all(hc %in% names(ods_table_data(x)))) {
     bad("`header` refers to a column that is not in the table")
   }
-  if (!is.character(attr(x, "notes", exact = TRUE))) {
+  if (!is.character(ods_table_get(x, "notes"))) {
     bad("`notes` must be a character vector")
   }
   invisible(x)
@@ -151,7 +151,7 @@ validate_sasonr_ods_table <- function(x) {
 
 #' @export
 print.sasonr_ods_table <- function(x, ...) {
-  a <- function(nm) attr(x, nm, exact = TRUE)
+  a <- function(nm) ods_table_get(x, nm)
   cat("<sasonr_ods_table> ", a("name"), " (", a("label"), ")\n", sep = "")
   cat("  path:     ", a("path"), "\n", sep = "")
   cat("  proc:     ", a("proc"), ", template ", a("template"), "\n", sep = "")
@@ -190,6 +190,6 @@ print.sasonr_ods_table <- function(x, ...) {
   if (length(a("notes"))) {
     cat("  notes:    ", paste(a("notes"), collapse = "; "), "\n", sep = "")
   }
-  cat("  rows:     ", nrow(x), "\n", sep = "")
+  cat("  rows:     ", nrow(ods_table_data(x)), "\n", sep = "")
   invisible(x)
 }

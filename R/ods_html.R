@@ -67,8 +67,9 @@ ods_cell_text <- function(v, col, i) {
 
 # The preformatted display text of row `i` of column `nm` of an ODS table.
 ods_text_at <- function(tb, nm, i) {
-  cols <- attr(tb, "cols", exact = TRUE)
-  ods_cell_text(tb[[nm]][i], cols[match(nm, cols$name), , drop = FALSE], i)
+  cols <- ods_table_get(tb, "cols")
+  df <- ods_table_data(tb)
+  ods_cell_text(df[[nm]][i], cols[match(nm, cols$name), , drop = FALSE], i)
 }
 
 # One <td>/<th>: `values` of length one is a plain cell, more values are
@@ -178,18 +179,19 @@ html_freq_table <- function(tb, head, body, nkey = 1L) {
     cells,
     length(body) + 1L,
     1L,
-    paste0("Procedure Freq: ", attr(tb, "label", exact = TRUE))
+    paste0("Procedure Freq: ", ods_table_get(tb, "label"))
   )
 }
 
 html_freq_oneway <- function(tb) {
-  a <- attr(tb, "freq", exact = TRUE)
+  a <- ods_table_get(tb, "freq")
   if (!is.null(a$test)) {
     abort_unsupported(
       "the HTML output of a PROC FREQ one-way table with test frequencies or percentages"
     )
   }
-  cols <- attr(tb, "cols", exact = TRUE)
+  cols <- ods_table_get(tb, "cols")
+  df <- ods_table_data(tb)
   shown <- cols$name[!cols$hidden][-1]
   labs <- c(
     Frequency = "Frequency",
@@ -197,15 +199,15 @@ html_freq_oneway <- function(tb) {
     CumFrequency = "Cumulative Frequency",
     CumPercent = "Cumulative Percent"
   )
-  body <- lapply(seq_len(nrow(tb)), function(i) {
+  body <- lapply(seq_len(nrow(df)), function(i) {
     c(a$text[i], vapply(shown, function(nm) ods_text_at(tb, nm, i), ""))
   })
   html_freq_table(tb, c(a$disp, unname(labs[shown])), body)
 }
 
 html_freq_crosstab <- function(tb) {
-  a <- attr(tb, "freq", exact = TRUE)
-  cols <- attr(tb, "cols", exact = TRUE)
+  a <- ods_table_get(tb, "freq")
+  cols <- ods_table_get(tb, "cols")
   stat_cols <- c(
     freq = "Frequency",
     expected = "Expected",
@@ -245,7 +247,7 @@ html_freq_crosstab <- function(tb) {
     )),
     1L,
     0L,
-    paste0("Procedure Freq: ", attr(tb, "label", exact = TRUE))
+    paste0("Procedure Freq: ", ods_table_get(tb, "label"))
   )
   rh <- paste0(a$ri$disp, if (!is.null(a$ri$label)) paste0("(", a$ri$label, ")"))
   ch <- paste0(a$ci$disp, if (!is.null(a$ci$label)) paste0("(", a$ci$label, ")"))
@@ -349,15 +351,16 @@ html_freq_crosstab <- function(tb) {
       cells,
       4L + sr + nr,
       3L + sr,
-      paste0("Procedure Freq: ", attr(tb, "label", exact = TRUE))
+      paste0("Procedure Freq: ", ods_table_get(tb, "label"))
     ),
     "</td></tr></table>"
   )
 }
 
 html_freq_list <- function(tb) {
-  a <- attr(tb, "freq", exact = TRUE)
-  cols <- attr(tb, "cols", exact = TRUE)
+  a <- ods_table_get(tb, "freq")
+  cols <- ods_table_get(tb, "cols")
+  df <- ods_table_data(tb)
   stats <- c(
     Frequency = "Frequency",
     Percent = "Percent",
@@ -365,7 +368,7 @@ html_freq_list <- function(tb) {
     CumPercent = "Cumulative Percent"
   )
   shown <- names(stats)[!cols$hidden[match(names(stats), cols$name)]]
-  body <- lapply(seq_len(nrow(tb)), function(i) {
+  body <- lapply(seq_len(nrow(df)), function(i) {
     c(
       vapply(seq_len(a$k), function(j) a$text[[j]][i], ""),
       vapply(shown, function(nm) ods_text_at(tb, nm, i), "")
@@ -376,7 +379,7 @@ html_freq_list <- function(tb) {
 
 # The title block before the statistics of a stratum of a multiway request.
 html_freq_heading <- function(tb) {
-  h <- attr(tb, "heading", exact = TRUE)
+  h <- ods_table_get(tb, "heading")
   if (is.null(h)) {
     return(character())
   }
@@ -389,16 +392,17 @@ html_freq_chisq <- function(tb) {
 html_freq_chisq_table <- function(tb) {
   f4 <- function(v) if (is.na(v)) "" else display_fixed(v, 4L)
   pv <- function(v) if (is.na(v)) "" else trimws(fmt_pvalue(v, 6L, 4L))
-  body <- lapply(seq_len(nrow(tb)), function(i) {
+  df <- ods_table_data(tb)
+  body <- lapply(seq_len(nrow(df)), function(i) {
     c(
-      tb$Statistic[i],
-      if (is.na(tb$DF[i])) "" else sprintf("%.0f", tb$DF[i]),
-      f4(tb$Value[i]),
-      pv(tb$Prob[i])
+      df$Statistic[i],
+      if (is.na(df$DF[i])) "" else sprintf("%.0f", df$DF[i]),
+      f4(df$Value[i]),
+      pv(df$Prob[i])
     )
   })
   out <- html_freq_table(tb, c("Statistic", "DF", "Value", "Prob"), body)
-  warn <- attr(tb, "freq", exact = TRUE)$warning
+  warn <- ods_table_get(tb, "freq")$warning
   if (length(warn)) {
     # the warning is the table's footer
     n <- length(out)
@@ -483,13 +487,14 @@ html_freq_fisher <- function(tb) {
   c(html_freq_heading(tb), html_freq_fisher_table(tb))
 }
 html_freq_fisher_table <- function(tb) {
-  if (nrow(tb) != 5L) {
+  df <- ods_table_data(tb)
+  if (nrow(df) != 5L) {
     abort_unsupported("the HTML output of Fisher's exact test for a table that is not 2x2")
   }
   val <- function(i) {
-    if (identical(tb$Name[i], "FISHER_F")) ods_text_at(tb, "Value", i) else html_pv(tb$Value[i])
+    if (identical(df$Name[i], "FISHER_F")) ods_text_at(tb, "Value", i) else html_pv(df$Value[i])
   }
-  rows <- lapply(1:5, function(i) list(hc(tb$Label[i]), hc(val(i))))
+  rows <- lapply(1:5, function(i) list(hc(df$Label[i]), hc(val(i))))
   html_freq_rows(
     "Fisher's Exact Test",
     list(list(hc("Fisher's Exact Test", 2L))),
@@ -498,7 +503,8 @@ html_freq_fisher_table <- function(tb) {
 }
 
 html_freq_riskdiff <- function(tb) {
-  a <- attr(tb, "freq", exact = TRUE)
+  a <- ods_table_get(tb, "freq")
+  df <- ods_table_data(tb)
   if (a$exact) {
     abort_unsupported("the HTML output of RISKDIFF with exact confidence limits")
   }
@@ -514,13 +520,13 @@ html_freq_riskdiff <- function(tb) {
   )
   body <- lapply(1:4, function(i) {
     list(
-      hc(tb$Row[i]),
-      hc(html_f4(tb$Risk[i])),
-      hc(html_f4(tb$ASE[i])),
-      hc(html_f4(tb$LowerCL[i])),
-      hc(html_f4(tb$UpperCL[i])),
-      hc(html_f4(tb$ExactLowerCL[i])),
-      hc(html_f4(tb$ExactUpperCL[i]))
+      hc(df$Row[i]),
+      hc(html_f4(df$Risk[i])),
+      hc(html_f4(df$ASE[i])),
+      hc(html_f4(df$LowerCL[i])),
+      hc(html_f4(df$UpperCL[i])),
+      hc(html_f4(df$ExactLowerCL[i])),
+      hc(html_f4(df$ExactUpperCL[i]))
     )
   })
   html_freq_rows(
@@ -531,8 +537,9 @@ html_freq_riskdiff <- function(tb) {
 }
 
 html_freq_relrisk <- function(tb) {
-  a <- attr(tb, "freq", exact = TRUE)
-  if (nrow(tb) < 3L) {
+  a <- ods_table_get(tb, "freq")
+  df <- ods_table_data(tb)
+  if (nrow(df) < 3L) {
     abort_unsupported("the HTML output of RELRISK with a zero cell")
   }
   # (no-break spaces in this heading, as in the HTML destination)
@@ -544,12 +551,12 @@ html_freq_relrisk <- function(tb) {
       hc(paste0(a$level, "\u00a0Confidence\u00a0Limits"), 2L, "r b")
     )
   )
-  body <- lapply(seq_len(nrow(tb)), function(i) {
+  body <- lapply(seq_len(nrow(df)), function(i) {
     list(
-      hc(tb$Statistic[i]),
-      hc(html_f4(tb$Value[i]), kind = "rowdata"),
-      hc(html_f4(tb$LowerCL[i])),
-      hc(html_f4(tb$UpperCL[i]))
+      hc(df$Statistic[i]),
+      hc(html_f4(df$Value[i]), kind = "rowdata"),
+      hc(html_f4(df$LowerCL[i])),
+      hc(html_f4(df$UpperCL[i]))
     )
   })
   html_freq_rows("Relative Risk Estimates", head, body)
@@ -558,14 +565,15 @@ html_freq_relrisk <- function(tb) {
 # RELRISK(CL=) and RISKDIFF(CL=) confidence-limit tables (the no-break
 # spaces are where the HTML destination writes them).
 html_freq_cl <- function(tb, summary, title, value) {
-  a <- attr(tb, "freq", exact = TRUE)
+  a <- ods_table_get(tb, "freq")
+  df <- ods_table_data(tb)
   head <- list(
     list(hc(title, 3L)),
     list(hc(value, 3L)),
     list(hc("Type"), hc(paste0(a$level, "\u00a0Confidence\u00a0Limits"), 2L))
   )
-  body <- lapply(seq_len(nrow(tb)), function(i) {
-    list(hc(tb$Type[i]), hc(html_f4(tb$LowerCL[i])), hc(html_f4(tb$UpperCL[i])))
+  body <- lapply(seq_len(nrow(df)), function(i) {
+    list(hc(df$Type[i]), hc(html_f4(df$LowerCL[i])), hc(html_f4(df$UpperCL[i])))
   })
   html_freq_rows(
     summary,
@@ -578,7 +586,7 @@ html_freq_relriskcl <- function(tb) {
     tb,
     "Relative Risk Confidence Limits",
     "Confidence Limits for the\nRelative Risk",
-    paste("Relative Risk =", html_f4(attr(tb, "freq", exact = TRUE)$rr))
+    paste("Relative Risk =", html_f4(ods_table_get(tb, "freq")$rr))
   )
 }
 html_freq_riskdiffcl <- function(tb) {
@@ -589,7 +597,7 @@ html_freq_riskdiffcl <- function(tb) {
     gsub(
       " ",
       "\u00a0",
-      paste("Risk Difference =", html_f4(attr(tb, "freq", exact = TRUE)$diff)),
+      paste("Risk Difference =", html_f4(ods_table_get(tb, "freq")$diff)),
       fixed = TRUE
     )
   )
@@ -599,13 +607,14 @@ html_freq_riskdiffcl <- function(tb) {
 # the Binomial table and BinomialCLs draws nothing; with CL= they are the
 # BinomialCLs table.
 html_freq_binomial <- function(tb) {
-  a <- attr(tb, "freq", exact = TRUE)
+  a <- ods_table_get(tb, "freq")
+  df <- ods_table_data(tb)
   switch(
-    attr(tb, "name", exact = TRUE),
+    ods_table_get(tb, "name"),
     Binomial = {
       body <- list(
-        list(hc("Proportion"), hc(html_f4(tb$Value[1]))),
-        list(hc("ASE"), hc(html_f4(tb$Value[2])))
+        list(hc("Proportion"), hc(html_f4(df$Value[1]))),
+        list(hc("ASE"), hc(html_f4(df$Value[2])))
       )
       if (a$default_cl) {
         lim <- function(lab, v) list(hc(paste(a$level, lab)), hc(html_f4(v)))
@@ -640,12 +649,12 @@ html_freq_binomial <- function(tb) {
         wald_corrected = "Wald (Corrected)",
         wilson_corrected = "Wilson (Corrected)"
       )
-      o <- order(nm[tb$Type])
+      o <- order(nm[df$Type])
       # the heading wraps to the width of the table: supported for Wilson
       # (wrapped) and Clopper-Pearson (one line) only
-      title <- if (identical(tb$Type, "wilson")) {
+      title <- if (identical(df$Type, "wilson")) {
         "Confidence Limits for the\nBinomial Proportion"
-      } else if (identical(tb$Type, "exact")) {
+      } else if (identical(df$Type, "exact")) {
         "Confidence Limits for the Binomial Proportion"
       } else {
         abort_unsupported("the HTML output of the binomial confidence limits of these types")
@@ -656,7 +665,7 @@ html_freq_binomial <- function(tb) {
         list(hc("Type"), hc(paste0(a$level, "\u00a0Confidence\u00a0Limits"), 2L))
       )
       body <- lapply(o, function(i) {
-        list(hc(unname(nm[tb$Type[i]])), hc(html_f4(tb$LowerCL[i])), hc(html_f4(tb$UpperCL[i])))
+        list(hc(unname(nm[df$Type[i]])), hc(html_f4(df$LowerCL[i])), hc(html_f4(df$UpperCL[i])))
       })
       html_freq_rows("Binomial Confidence Limits", head, body)
     },
@@ -664,12 +673,12 @@ html_freq_binomial <- function(tb) {
       if (a$exact) {
         abort_unsupported("the HTML output of the exact binomial test")
       }
-      side <- if (tb$Value[2] > 0) ">" else "<"
+      side <- if (df$Value[2] > 0) ">" else "<"
       body <- list(
-        list(hc("ASE under H0"), hc(html_f4(tb$Value[1]))),
-        list(hc("Z"), hc(html_f4(tb$Value[2]))),
-        list(hc(paste0("One-sided Pr ", side, " Z")), hc(html_pv(tb$Value[3]))),
-        list(hc("Two-sided Pr > |Z|"), hc(html_pv(tb$Value[4])))
+        list(hc("ASE under H0"), hc(html_f4(df$Value[1]))),
+        list(hc("Z"), hc(html_f4(df$Value[2]))),
+        list(hc(paste0("One-sided Pr ", side, " Z")), hc(html_pv(df$Value[3]))),
+        list(hc("Two-sided Pr > |Z|"), hc(html_pv(df$Value[4])))
       )
       # the continuity-correction footnote
       if (a$corrected) {
@@ -696,7 +705,8 @@ html_freq_binomial <- function(tb) {
 
 # The multiway CMH summary tables.
 html_freq_cmh <- function(tb) {
-  a <- attr(tb, "freq", exact = TRUE)
+  a <- ods_table_get(tb, "freq")
+  df <- ods_table_data(tb)
   head <- list(
     list(hc(
       gsub(
@@ -715,20 +725,21 @@ html_freq_cmh <- function(tb) {
       hc("Prob")
     )
   )
-  body <- lapply(seq_len(nrow(tb)), function(i) {
+  body <- lapply(seq_len(nrow(df)), function(i) {
     list(
-      hc(as.character(tb$Statistic[i]), align = "r"),
-      hc(tb$AltHyp[i], align = "l", kind = "rowheader"),
-      hc(sprintf("%.0f", tb$DF[i])),
-      hc(html_f4(tb$Value[i])),
-      hc(html_pv(tb$Prob[i]))
+      hc(as.character(df$Statistic[i]), align = "r"),
+      hc(df$AltHyp[i], align = "l", kind = "rowheader"),
+      hc(sprintf("%.0f", df$DF[i])),
+      hc(html_f4(df$Value[i])),
+      hc(html_pv(df$Prob[i]))
     )
   })
   html_freq_rows("Cochran-Mantel-Haenszel Statistics", head, body)
 }
 
 html_freq_commonrr <- function(tb) {
-  a <- attr(tb, "freq", exact = TRUE)
+  a <- ods_table_get(tb, "freq")
+  df <- ods_table_data(tb)
   head <- list(
     list(hc("Common Odds Ratio and Relative Risks", 5L)),
     list(
@@ -738,23 +749,24 @@ html_freq_commonrr <- function(tb) {
       hc(paste0(a$level, "\u00a0Confidence\u00a0Limits"), 2L, "r b")
     )
   )
-  body <- lapply(seq_len(nrow(tb)), function(i) {
+  body <- lapply(seq_len(nrow(df)), function(i) {
     list(
-      hc(if (identical(tb$Method[i], "Logit")) "" else tb$Statistic[i]),
-      hc(tb$Method[i], align = "l", kind = "rowdata"),
-      hc(html_f4(tb$Value[i])),
-      hc(html_f4(tb$LowerCL[i])),
-      hc(html_f4(tb$UpperCL[i]))
+      hc(if (identical(df$Method[i], "Logit")) "" else df$Statistic[i]),
+      hc(df$Method[i], align = "l", kind = "rowdata"),
+      hc(html_f4(df$Value[i])),
+      hc(html_f4(df$LowerCL[i])),
+      hc(html_f4(df$UpperCL[i]))
     )
   })
   html_freq_rows("Common Relative Risk Estimates", head, body)
 }
 
 html_freq_breslow <- function(tb) {
+  df <- ods_table_data(tb)
   body <- list(
-    list(hc("Chi-Square"), hc(html_f4(tb$Value[1]))),
-    list(hc("DF"), hc(sprintf("%.0f", tb$Value[2]))),
-    list(hc("Pr > ChiSq"), hc(html_pv(tb$Value[3])))
+    list(hc("Chi-Square"), hc(html_f4(df$Value[1]))),
+    list(hc("DF"), hc(sprintf("%.0f", df$Value[2]))),
+    list(hc("Pr > ChiSq"), hc(html_pv(df$Value[3])))
   )
   html_freq_rows(
     "Breslow-Day Test",
@@ -764,14 +776,15 @@ html_freq_breslow <- function(tb) {
 }
 
 html_freq_onewaychisq <- function(tb) {
-  a <- attr(tb, "freq", exact = TRUE)
+  a <- ods_table_get(tb, "freq")
+  df <- ods_table_data(tb)
   if (a$small) {
     abort_unsupported("the HTML output of the one-way chi-square test with small expected counts")
   }
   body <- list(
-    list(hc("Chi-Square"), hc(html_f4(tb$Value[1]))),
-    list(hc("DF"), hc(sprintf("%.0f", tb$Value[2]))),
-    list(hc("Pr > ChiSq"), hc(html_pv(tb$Value[3])))
+    list(hc("Chi-Square"), hc(html_f4(df$Value[1]))),
+    list(hc("DF"), hc(sprintf("%.0f", df$Value[2]))),
+    list(hc("Pr > ChiSq"), hc(html_pv(df$Value[3])))
   )
   html_freq_rows(
     "One-Way Chi-Square Test",
@@ -781,8 +794,9 @@ html_freq_onewaychisq <- function(tb) {
 }
 
 html_freq_nlevels <- function(tb) {
-  body <- lapply(seq_len(nrow(tb)), function(i) {
-    list(hc(tb$TableVar[i]), hc(sprintf("%.0f", tb$NLevels[i])))
+  df <- ods_table_data(tb)
+  body <- lapply(seq_len(nrow(df)), function(i) {
+    list(hc(df$TableVar[i]), hc(sprintf("%.0f", df$NLevels[i])))
   })
   html_freq_rows(
     "NLevels",
@@ -903,8 +917,10 @@ render_html_grid <- function(cells, nrow, nhead, summary) {
 
 #' @noRd
 render_html <- function(table) {
-  validate_sasonr_ods_table(table)
-  template <- attr(table, "template", exact = TRUE) %||% ""
+  if (!S7::S7_inherits(table, sas_ods_table)) {
+    validate_sasonr_ods_table(table)
+  }
+  template <- ods_table_get(table, "template") %||% ""
   tpl <- html_templates[[template]]
   if (!is.null(tpl)) {
     return(tpl(table))
@@ -912,8 +928,9 @@ render_html <- function(table) {
   if (template %in% names(html_provider_templates)) {
     return(ods_provider("html_template", html_provider_templates[[template]])(table))
   }
-  cols <- attr(table, "cols", exact = TRUE)
-  header <- attr(table, "header", exact = TRUE)
+  cols <- ods_table_get(table, "cols")
+  header <- ods_table_get(table, "header")
+  df <- ods_table_data(table)
   col_of <- function(nm) cols[match(nm, cols$name), ]
   leaf_level <- max(header$level)
   leaves <- header[header$level == leaf_level, ]
@@ -967,11 +984,11 @@ render_html <- function(table) {
   )
   prev <- NULL
   body_rows <- vapply(
-    seq_len(nrow(table)),
+    seq_len(nrow(df)),
     function(r) {
       ctext <- vapply(
         leaves$columns[leaves$role == "class"],
-        function(nm) ods_cell_text(table[[nm]][r], col_of(nm), r),
+        function(nm) ods_cell_text(df[[nm]][r], col_of(nm), r),
         ""
       )
       same <- if (is.null(prev)) rep(FALSE, length(ctext)) else cumprod(ctext == prev) == 1
@@ -1002,7 +1019,7 @@ render_html <- function(table) {
             {
               text <- vapply(
                 h$columns[[1]],
-                function(nm) ods_cell_text(table[[nm]][r], col_of(nm), r),
+                function(nm) ods_cell_text(df[[nm]][r], col_of(nm), r),
                 ""
               )
               if (identical(h$columns[[1]], "NObs")) {
@@ -1019,13 +1036,13 @@ render_html <- function(table) {
     },
     ""
   )
-  notes <- attr(table, "notes", exact = TRUE)
+  notes <- ods_table_get(table, "notes")
   c(
     paste0(
       '<table class="sas-table" summary="Procedure ',
-      html_escape(attr(table, "proc", exact = TRUE)),
+      html_escape(ods_table_get(table, "proc")),
       ": ",
-      html_escape(attr(table, "label", exact = TRUE)),
+      html_escape(ods_table_get(table, "label")),
       '">'
     ),
     "<thead>",
@@ -1068,7 +1085,7 @@ render_html_output <- function(o, anchors = NULL) {
   group <- NULL
   for (j in seq_along(o$tables)) {
     tb <- o$tables[[j]]
-    by <- attr(tb, "by", exact = TRUE)
+    by <- ods_table_get(tb, "by")
     if (!is.null(by) && !identical(by$group, group)) {
       out <- c(out, paste0('<div class="sas-byline">', html_escape(by$text), "</div>"))
       group <- by$group
@@ -1159,7 +1176,7 @@ sas_ods_html.sasonr_result <- function(x, file = NULL) {
   outs <- attr(x, "html_output", exact = TRUE) %||% list()
   # a table the HTML destination received but that has no HTML view
   for (o in outs) {
-    tpl <- vapply(o$tables, function(tb) attr(tb, "template", exact = TRUE) %||% "", "")
+    tpl <- vapply(o$tables, function(tb) ods_table_get(tb, "template") %||% "", "")
     if (any(tpl %in% html_undrawn)) {
       abort_unsupported(paste0("the HTML output of PROC ", toupper(o$proc)), o$line)
     }
@@ -1177,12 +1194,33 @@ sas_ods_html.sasonr_ods_table <- function(x, file = NULL) {
 }
 
 #' @export
+sas_ods_html.sas_ods_table <- function(x, file = NULL) {
+  sas_ods_html(
+    structure(
+      list(x),
+      class = "sasonr_ods_list",
+      sasonr_log = attr(x, "sasonr_log", exact = TRUE)
+    ),
+    file
+  )
+}
+
+# An S7 object's class is `sasonr.ods::sas_ods_table`; register the method
+# above for that class so UseMethod() dispatches to it.
+S7::method(sas_ods_html, sas_ods_table) <- sas_ods_html.sas_ods_table
+
+#' @export
+sas_ods_html.list <- function(x, file = NULL) {
+  sas_ods_html(structure(x, class = "sasonr_ods_list"), file)
+}
+
+#' @export
 sas_ods_html.sasonr_ods_list <- function(x, file = NULL) {
   tables <- unclass(x)
   attributes(tables) <- NULL
-  proc <- if (length(tables)) attr(tables[[1]], "proc", exact = TRUE) else ""
+  proc <- if (length(tables)) ods_table_get(tables[[1]], "proc") else ""
   # the same gate as for a whole result: tables without an HTML view fail loud
-  tpl <- vapply(tables, function(tb) attr(tb, "template", exact = TRUE) %||% "", "")
+  tpl <- vapply(tables, function(tb) ods_table_get(tb, "template") %||% "", "")
   if (any(tpl %in% html_undrawn)) {
     abort_unsupported(paste0("the HTML output of PROC ", toupper(proc %||% "")))
   }
