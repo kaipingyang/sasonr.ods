@@ -9,6 +9,7 @@
 #'
 #' @name sasonr.ods-internal-api
 #' @aliases hc html_document html_escape html_grid_cells html_undrawn log_html_escape
+#' @aliases html_center log_wrap
 #' @aliases log_split_lines lst_by_block lst_c lst_console lst_keep_trailing_blanks lst_lines
 #' @aliases lst_lines_up lst_marked lst_page_break lst_paginate lst_sub lst_text lst_title_mark
 #' @aliases lst_unit new_sasonr_render_table ods_cell_style ods_cols
@@ -18,6 +19,8 @@
 #' @aliases render_join_lines render_rows rtf_write_document tab_layout_fail
 #' @aliases validate_sasonr_render_table
 #' @keywords internal
+#' @export html_center
+#' @export log_wrap
 NULL
 
 #' @export hc

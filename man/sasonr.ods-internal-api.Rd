@@ -8,6 +8,8 @@
 \alias{html_grid_cells}
 \alias{html_undrawn}
 \alias{log_html_escape}
+\alias{html_center}
+\alias{log_wrap}
 \alias{log_split_lines}
 \alias{lst_by_block}
 \alias{lst_c}
