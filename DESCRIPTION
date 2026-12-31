@@ -1,6 +1,6 @@
 Package: sasonr.ods
 Title: ODS Output, Styles and Renderers for 'sasonr'
-Version: 0.0.0.9002
+Version: 0.0.0.9003
 Authors@R: person("Kaiping", "Yang", role = c("aut", "cre", "cph"), email = "1260146556@qq.com")
 Description: The ODS output layer of 'sasonr': ODS tables and the render
     model, style definitions, and the listing, HTML and RTF renderers.
@@ -17,7 +17,7 @@ Depends:
 Imports:
     rlang,
     S7,
-    sasonr.functions,
+    sasonr.functions (>= 0.0.0.9011),
     sasonr.lang,
     stringi,
     tibble,

@@ -218,11 +218,11 @@ sas_rt_print_file <- function(lines, titles, settings, sink) {
   if (!length(lines)) {
     return(character())
   }
-  if (any(nchar(lines) > settings$linesize)) {
-    abort_unsupported(paste0("FILE PRINT line longer than LINESIZE=", settings$linesize))
+  if (any(nchar(lines) > settings@linesize)) {
+    abort_unsupported(paste0("FILE PRINT line longer than LINESIZE=", settings@linesize))
   }
   titles <- as.character(titles %||% character())
-  ps <- settings$pagesize
+  ps <- settings@pagesize
   size <- if (is.finite(ps)) as.integer(ps) - length(titles) else length(lines)
   if (size < 1L) {
     abort_unsupported(paste0(
