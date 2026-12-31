@@ -917,9 +917,6 @@ render_html_grid <- function(cells, nrow, nhead, summary) {
 
 #' @noRd
 render_html <- function(table) {
-  if (!S7::S7_inherits(table, sas_ods_table)) {
-    validate_sasonr_ods_table(table)
-  }
   template <- ods_table_get(table, "template") %||% ""
   tpl <- html_templates[[template]]
   if (!is.null(tpl)) {
@@ -1183,14 +1180,6 @@ sas_ods_html.sasonr_result <- function(x, file = NULL) {
   }
   body <- unlist(lapply(outs, render_html_output))
   html_document(body, NULL, file)
-}
-
-#' @export
-sas_ods_html.sasonr_ods_table <- function(x, file = NULL) {
-  sas_ods_html(
-    structure(list(x), class = "sasonr_ods_list", sasonr_log = attr(x, "sasonr_log", exact = TRUE)),
-    file
-  )
 }
 
 #' @export

@@ -22,7 +22,6 @@
 \alias{lst_text}
 \alias{lst_title_mark}
 \alias{lst_unit}
-\alias{new_sasonr_ods_table}
 \alias{new_sasonr_render_table}
 \alias{ods_cell_style}
 \alias{ods_cols}
@@ -45,7 +44,6 @@
 \alias{render_rows}
 \alias{rtf_write_document}
 \alias{tab_layout_fail}
-\alias{validate_sasonr_ods_table}
 \alias{validate_sasonr_render_table}
 \title{Internal ODS API used by sasonr}
 \description{

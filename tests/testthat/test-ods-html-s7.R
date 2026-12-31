@@ -1,7 +1,3 @@
-# The HTML renderer reads an ODS table only through ods_table_get() and
-# ods_table_data(): the legacy S3 table and the S7 table render identically
-# (B2 transition).
-
 ods_html_test_provider <- function() {
   ods_register("proc_label", "lookup", function(kind, ...) {
     if (identical(kind, "proctitle")) TRUE else character()
@@ -58,46 +54,6 @@ ods_html_test_df <- function() {
   )
 }
 
-ods_html_test_legacy <- function() {
-  tb <- new_sasonr_ods_table(
-    ods_html_test_df(),
-    name = "Summary",
-    label = "Summary statistics",
-    path = "Means.Summary",
-    proc = "Means",
-    template = "base.summary",
-    by = list(
-      values = list(grp = "a"),
-      text = "grp=a",
-      group = 1L,
-      info = list(disp = "grp")
-    ),
-    cols = ods_cols(
-      name = c("grp", "NObs", "x_Mean", "y_Mean"),
-      label = c(NA, "N Obs", "Mean", "Mean"),
-      format = list(
-        NULL,
-        list(text = c("2", "2")),
-        list(text = c("1.5", "3.5")),
-        list(text = c("2.5", "4.5"))
-      ),
-      role = c("class", "stat", "stat", "stat"),
-      var = c(NA, NA, "x", "y"),
-      stat = c(NA, "nobs", "mean", "mean"),
-      info = list(
-        list(disp = "grp", label = "Group", char = TRUE),
-        list(disp = "NObs", label = "N Obs", char = FALSE),
-        list(disp = "x", label = "x", char = FALSE),
-        list(disp = "y", label = "y", char = FALSE)
-      )
-    ),
-    header = ods_html_test_header(),
-    notes = c("A note", "Another note")
-  )
-  attr(tb, "print") <- list(n = 2L)
-  tb
-}
-
 ods_html_test_new <- function() {
   df <- ods_html_test_df()
   template <- sasonr.ods:::sas_table_template(
@@ -122,44 +78,6 @@ ods_html_test_new <- function() {
     ),
     context = sasonr.ods:::sas_ods_context(proc = "Means")
   )
-}
-
-ods_html_test_freq_legacy <- function() {
-  df <- tibble::tibble(
-    grp = c("a", "b"),
-    Frequency = c(10L, 15L),
-    Percent = c(40, 60)
-  )
-  cols <- ods_cols(
-    name = c("grp", "Frequency", "Percent"),
-    label = c("grp", "Frequency", "Percent"),
-    format = list(
-      NULL,
-      list(text = c("10", "15")),
-      list(text = c("40.00", "60.00"))
-    ),
-    role = c("class", "stat", "stat")
-  )
-  header <- ods_header(
-    level = rep(1L, 3L),
-    text = list("grp", "Frequency", "Percent"),
-    span = rep(1L, 3L),
-    columns = list("grp", "Frequency", "Percent"),
-    role = c("class", "stat", "stat")
-  )
-  tb <- new_sasonr_ods_table(
-    df,
-    name = "Oneway",
-    label = "One-way frequencies",
-    path = "Freq.OneWay",
-    proc = "Freq",
-    template = "base.freq.oneway",
-    cols = cols,
-    header = header
-  )
-  freq <- list(test = NULL, text = c("a", "b"), disp = "grp")
-  attr(tb, "freq") <- freq
-  tb
 }
 
 ods_html_test_freq_new <- function() {
@@ -208,65 +126,65 @@ ods_html_test_freq_new <- function() {
   )
 }
 
-test_that("the legacy table and the S7 table give the same HTML", {
+test_that("an S7 summary table renders its heading rows, values and notes", {
   ods_html_test_provider()
-  old <- ods_html_test_legacy()
   new <- ods_html_test_new()
-  expect_identical(ods_table_get(new, "print"), ods_table_get(old, "print"))
-  expect_identical(sas_ods_html(new), sas_ods_html(old))
-  expect_identical(
-    sasonr.ods:::render_html(new),
-    sasonr.ods:::render_html(old)
+  frag <- paste(sasonr.ods:::render_html(new), collapse = "\n")
+  expect_match(frag, 'summary="Procedure Means: Summary statistics"', fixed = TRUE)
+  expect_match(
+    frag,
+    '<th class="sas-header sas-c sas-b" scope="colgroup" colspan="3">Summary</th>',
+    fixed = TRUE
   )
+  expect_match(frag, '<td class="sas-data sas-r">1.5</td>', fixed = TRUE)
+  expect_match(frag, '<p class="sas-note-text">A note</p>', fixed = TRUE)
+  doc <- sas_ods_html(new)
+  expect_match(doc, "<html", fixed = TRUE)
+  expect_match(doc, "grp=a", fixed = TRUE)
 })
 
-test_that("the template options read through the accessor render identically", {
+test_that("an S7 FREQ table renders through its template option", {
   ods_html_test_provider()
-  old <- ods_html_test_freq_legacy()
   new <- ods_html_test_freq_new()
-  expect_identical(ods_table_get(new, "freq"), ods_table_get(old, "freq"))
-  expect_identical(sas_ods_html(new), sas_ods_html(old))
-  expect_identical(
-    sasonr.ods:::render_html(new),
-    sasonr.ods:::render_html(old)
-  )
+  frag <- paste(sasonr.ods:::render_html(new), collapse = "\n")
+  expect_match(frag, "One-way frequencies", fixed = TRUE)
+  expect_match(frag, "15", fixed = TRUE)
+  expect_match(frag, "60.00", fixed = TRUE)
 })
 
-test_that("a list of S7 tables and a list of legacy tables give the same HTML", {
+test_that("a bare list of S7 tables renders as one document", {
   ods_html_test_provider()
-  old <- list(ods_html_test_legacy(), ods_html_test_freq_legacy())
   new <- list(ods_html_test_new(), ods_html_test_freq_new())
-  expect_identical(sas_ods_html(new), sas_ods_html(old))
+  doc <- sas_ods_html(new)
   expect_identical(
-    sas_ods_html(new),
-    sas_ods_html(structure(old, class = "sasonr_ods_list"))
+    doc,
+    sas_ods_html(structure(new, class = "sasonr_ods_list"))
   )
+  expect_match(doc, "Summary statistics", fixed = TRUE)
+  expect_match(doc, "One-way frequencies", fixed = TRUE)
 })
 
-test_that("a result whose tables are S7 tables gives the same HTML", {
+test_that("a result whose tables are S7 tables gives HTML", {
   ods_html_test_provider()
-  result <- function(tables) {
-    structure(
-      list(),
-      class = "sasonr_result",
-      html_output = list(list(
-        proc = "Means",
-        titles = "A title",
-        footnotes = "A footnote",
-        tables = tables
-      ))
-    )
-  }
-  old <- result(list(ods_html_test_legacy(), ods_html_test_freq_legacy()))
-  new <- result(list(ods_html_test_new(), ods_html_test_freq_new()))
-  expect_identical(sas_ods_html(new), sas_ods_html(old))
+  res <- structure(
+    list(),
+    class = "sasonr_result",
+    html_output = list(list(
+      proc = "Means",
+      titles = "A title",
+      footnotes = "A footnote",
+      tables = list(ods_html_test_new(), ods_html_test_freq_new())
+    ))
+  )
+  doc <- sas_ods_html(res)
+  expect_match(doc, "A title", fixed = TRUE)
+  expect_match(doc, "One-way frequencies", fixed = TRUE)
 })
 
 test_that("only a bare list of ODS tables is rendered as a table collection", {
   ods_html_test_provider()
   expect_error(sas_ods_html(list()), class = "sasonr_error")
   expect_error(sas_ods_html(list(list(x = 1))), class = "sasonr_error")
-  # the data list of a procedure result is not a table collection
   data <- structure(list(Summary = tibble::tibble(x = 1)), class = c("sasonr_ods_data", "list"))
   expect_error(sas_ods_html(data), class = "sasonr_error")
   expect_true(grepl("<html", sas_ods_html(list(ods_html_test_new())), fixed = TRUE))

@@ -2,65 +2,80 @@
 
 ods_example <- function() {
   x <- tibble::tibble(grp = c("a", "b"), NObs = c(2, 2), x_Mean = c(1.5, 3.5))
-  cols <- sasonr.ods:::ods_cols(
+  cols <- sasonr.ods:::sas_ods_cols(
     name = c("grp", "NObs", "x_Mean"),
     label = c(NA, "N Obs", "Mean"),
     role = c("class", "stat", "stat"),
     var = c(NA, NA, "x"),
     stat = c(NA, "nobs", "mean")
   )
-  header <- sasonr.ods:::ods_header(
+  header <- sasonr.ods:::sas_ods_header(
     level = c(1, 1, 1),
     text = list("grp", c("N", "Obs"), "Mean"),
     span = c(1, 1, 1),
     columns = list("grp", "NObs", "x_Mean"),
     role = c("class", "stat", "stat")
   )
-  sasonr.ods:::new_sasonr_ods_table(
+  sas_ods_table(
     x,
     name = "Summary",
     label = "Summary statistics",
     path = "Means.Summary",
-    proc = "Means",
-    template = "base.summary",
+    context = sas_ods_context(proc = "Means"),
+    kind = "base.summary",
     cols = cols,
     header = header
   )
 }
 
-test_that("a sasonr_ods_table is a tibble with its metadata", {
+test_that("an sas_ods_table is an S7 value with its metadata", {
   t <- ods_example()
-  expect_s3_class(t, c("sasonr_ods_table", "tbl_df"))
-  expect_identical(attr(t, "path"), "Means.Summary")
-  expect_identical(t$x_Mean, c(1.5, 3.5))
-  expect_invisible(sasonr.ods:::validate_sasonr_ods_table(t))
+  expect_true(S7::S7_inherits(t, sas_ods_table))
+  expect_identical(t@path, "Means.Summary")
+  expect_identical(t@data$x_Mean, c(1.5, 3.5))
+  expect_identical(ods_table_get(t, "proc"), "Means")
 })
 
-test_that("the validator rejects inconsistent metadata", {
-  t <- ods_example()
-  attr(t, "path") <- character()
-  expect_error(sasonr.ods:::validate_sasonr_ods_table(t), "path")
-  t <- ods_example()
-  attr(t, "cols")$name[2] <- "nobs"
-  expect_error(sasonr.ods:::validate_sasonr_ods_table(t), "cols")
-  t <- ods_example()
-  attr(t, "header")$columns[[1]] <- "zz"
-  expect_error(sasonr.ods:::validate_sasonr_ods_table(t), "header")
+test_that("the S7 validator rejects inconsistent metadata", {
+  expect_error(ods_table_set(ods_example(), "path", character()), "path")
+  x <- ods_example()@data
+  bad_cols <- sasonr.ods:::sas_ods_cols(
+    name = c("grp", "nobs", "x_Mean"),
+    role = c("class", "stat", "stat")
+  )
+  expect_error(sas_ods_table(x, name = "Summary", kind = "base.summary", cols = bad_cols), "cols")
+  bad_header <- sasonr.ods:::sas_ods_header(
+    level = c(1, 1),
+    text = list("grp", "zz"),
+    span = c(1, 1),
+    columns = list("grp", "zz"),
+    role = c("class", "stat")
+  )
+  good_cols <- ods_example()@template@cols
+  expect_error(
+    sas_ods_table(
+      x,
+      name = "Summary",
+      kind = "base.summary",
+      cols = good_cols,
+      header = bad_header
+    ),
+    "header"
+  )
 })
 
-test_that("print shows name, path, columns with roles and rows", {
+test_that("print shows name, path, template, context and rows", {
   out <- capture.output(print(ods_example()))
   expect_identical(
-    out[1:3],
+    out[1:4],
     c(
-      "<sasonr_ods_table> Summary (Summary statistics)",
+      "<sas_ods_table> Summary (Summary statistics)",
       "  path:     Means.Summary",
-      "  proc:     Means, template base.summary"
+      "  data:     2 rows x 3 columns",
+      "  template: base.summary"
     )
   )
-  expect_true("    grp [class]" %in% out)
-  expect_true("    x_Mean [stat] \"Mean\"" %in% out)
-  expect_identical(out[length(out)], "  rows:     2")
+  expect_true(grepl("proc Means", out[5], fixed = TRUE))
 })
 
 test_that("ods_cols() and ods_header() build what tibble::tibble() builds", {

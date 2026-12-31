@@ -198,29 +198,6 @@ test_that("as.data.frame() returns the raw data and print() shows identity and c
   expect_identical(capture.output(print(tbl)), out)
 })
 
-test_that("the legacy S3 table constructor and validator still work", {
-  x <- tibble::tibble(grp = c("a", "b"), x = c(1, 2))
-  tb <- sasonr.ods::new_sasonr_ods_table(
-    x,
-    name = "Legacy",
-    label = "Legacy",
-    path = "Legacy.Legacy",
-    proc = "Print",
-    template = "base.print",
-    cols = sasonr.ods:::ods_cols(names(x), role = "var"),
-    header = sasonr.ods:::ods_header(
-      level = 1L,
-      text = list("grp", "x"),
-      span = 1L,
-      columns = list("grp", "x"),
-      role = "var"
-    )
-  )
-  expect_s3_class(tb, "sasonr_ods_table")
-  expect_invisible(sasonr.ods:::validate_sasonr_ods_table(tb))
-  expect_false(S7::S7_inherits(tb, sas_ods_table))
-})
-
 test_that("table validation names the bad property", {
   df <- s7_example_df()
   expect_error(sas_ods_table(1:3), "data")

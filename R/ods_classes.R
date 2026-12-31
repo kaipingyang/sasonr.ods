@@ -1,10 +1,7 @@
 # The S7 value classes of the data-first ODS layer (spec 26 section 9-10,
-# design note 2026-12-31, block B1).
-#
-# B1 adds the value objects and keeps the legacy S3 `sasonr_ods_table` and
-# `new_sasonr_ods_table()` in ods_table.R unchanged as a temporary shim. The
-# rendering code still reads the legacy table; the new classes are not read
-# by a renderer yet.
+# design note 2026-12-31, blocks B1-B2).  The legacy S3 `sasonr_ods_table`
+# and its constructor were removed at the end of B2; the renderers read these
+# objects.
 #
 # - `sas_ods_table`: the raw data (`data`) with its `template`, `name`,
 #   `label`, `path`, `by` (NULL or `sas_ods_by`) and per-step `context`.

@@ -1,36 +1,6 @@
-# Reading the legacy table and the S7 table through the same accessors (B2
-# transition): the old attribute names are the template options of the S7
-# table, and the procedure context lives on its context object.
-
-test_that("the accessors read the legacy table attributes", {
-  df <- data.frame(x = c(1, 2))
-  cols <- ods_cols(c("x"), role = "var")
-  tb <- new_sasonr_ods_table(
-    df,
-    name = "Print",
-    label = "Data Set",
-    path = "Print.Print",
-    proc = "Print",
-    template = "base.print",
-    by = list(values = list(x = 1), text = "x=1", group = 1L),
-    cols = cols,
-    header = ods_header(1L, list("x"), 1L, list("x"), "var"),
-    notes = "a note"
-  )
-  attr(tb, "print") <- list(n = 2L)
-  expect_identical(ods_table_get(tb, "name"), "Print")
-  expect_identical(ods_table_get(tb, "label"), "Data Set")
-  expect_identical(ods_table_get(tb, "path"), "Print.Print")
-  expect_identical(ods_table_get(tb, "proc"), "Print")
-  expect_identical(ods_table_get(tb, "template"), "base.print")
-  expect_identical(ods_table_get(tb, "cols"), cols)
-  expect_identical(ods_table_get(tb, "header"), attr(tb, "header", exact = TRUE))
-  expect_identical(ods_table_get(tb, "notes"), "a note")
-  expect_identical(ods_table_get(tb, "print"), list(n = 2L))
-  expect_identical(ods_table_get(tb, "by")$group, 1L)
-  expect_identical(ods_table_get(tb, "missing", "fallback"), "fallback")
-  expect_identical(ods_table_data(tb), tb)
-})
+# Reading and updating an ODS table through the accessors: the old attribute
+# names are the template options of the S7 table, and the procedure context
+# lives on its context object.
 
 test_that("the accessors read the S7 table fields, template options and context", {
   df <- data.frame(x = c(1, 2))
@@ -103,7 +73,4 @@ test_that("ods_table_set() updates the S7 options and the legacy attributes", {
   tb <- ods_table_set(tb, "proc", "Freq")
   expect_identical(ods_table_get(tb, "proc"), "Freq")
   expect_identical(ods_table_get(tb, "freq"), list(level = "x"))
-  old <- new_sasonr_ods_table(df, name = "Print", proc = "Print", template = "base.print")
-  old <- ods_table_set(old, "freq", list(level = "x"))
-  expect_identical(attr(old, "freq", exact = TRUE), list(level = "x"))
 })
