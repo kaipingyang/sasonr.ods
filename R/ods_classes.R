@@ -152,7 +152,7 @@ sas_ods_option_specs <- list(
   formats = "list",
   cell_stats = "list",
   format_source = "list",
-  heading = "list",
+  heading = "character",
   decor = "flag",
   sql = "list",
   levels = "list",
