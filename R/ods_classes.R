@@ -136,7 +136,7 @@ sas_ods_option_specs <- list(
   byline = "flag",
   exact = "flag",
   has_cl = "flag",
-  box = "string",
+  box = "list",
   misstext = "string",
   scores = "string",
   level = "string",
