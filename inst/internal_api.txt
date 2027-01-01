@@ -1,24 +1,27 @@
 # Internal exports of sasonr.ods used by sasonr.
-# 52 names: 45 internal exports listed in R/internal-exports.R, three
-# internal exports with their own topic (ods_table_data, ods_table_get,
-# ods_table_is) and four public exports used by the core (sas_ods_html, sas_rt_lst_c,
-# sas_rt_print_file, ods_register). Every name is exported by sasonr.ods
-# and imported by the core through NAMESPACE import(sasonr.ods).
-# The 45 internal names are aliases of the sasonr.ods-internal-api topic,
-# which carries @keywords internal.
+# 63 names: 55 internal exports listed in R/internal-exports.R,
+# 4 internal exports under the ods_table_get topic (ods_table_data,
+# ods_table_get, ods_table_is, ods_table_set), two internal exports with their own
+# topics (sas_rt_lst_c, sas_rt_print_file), ods_register, and one public export
+# used by the core (sas_ods_html). Every name is exported by sasonr.ods and
+# imported by the core through NAMESPACE import(sasonr.ods).
+# The 55 internal names from R/internal-exports.R are aliases of the
+# sasonr.ods-internal-api topic, which carries @keywords internal.
 hc
-html_center
 html_document
 html_escape
 html_grid_cells
 html_undrawn
+layout_print
+layout_report
+layout_tabulate
+listing_base_print
+listing_base_report
 log_html_escape
 log_split_lines
-log_wrap
 lst_by_block
 lst_c
 lst_console
-lst_keep_trailing_blanks
 lst_lines
 lst_lines_up
 lst_marked
@@ -28,33 +31,42 @@ lst_sub
 lst_text
 lst_title_mark
 lst_unit
-new_sasonr_render_table
 ods_cell_style
-ods_cols
+ods_dest_add_step
+ods_dest_close_file
+ods_dest_html_string
+ods_dest_open_file
+ods_dest_set_open
+ods_dest_with_pages
 ods_header
 ods_register
+ods_settings_set
+ods_stamp_tables
 ods_style
 ods_table_data
 ods_table_get
 ods_table_is
+ods_table_set
+ods_table_stamp_context
+print_listing_tables
 proc_right_align
 proc_value_text
 render_cell_lines
-render_cell_positions
-render_cells
-render_cols
 render_html_grid
 render_html_output
-render_join_lines
-render_rows
+report_listing_tables
 rtf_write_document
 sas_ods_by
 sas_ods_cols
 sas_ods_context
+sas_ods_dest
 sas_ods_header
 sas_ods_html
+sas_ods_settings
 sas_rt_lst_c
 sas_rt_print_file
 sas_table_template
+sql_header_lines
+sql_word_wrap
 tab_layout_fail
-validate_sasonr_render_table
+tab_listing_tables

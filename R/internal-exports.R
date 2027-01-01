@@ -20,6 +20,9 @@
 #' @aliases sas_ods_cols sas_ods_context sas_ods_header sas_table_template
 #' @aliases sql_header_lines sql_word_wrap tab_layout_fail
 #' @aliases tab_listing_tables
+#' @aliases ods_dest_add_step ods_dest_close_file ods_dest_html_string ods_dest_open_file
+#' @aliases ods_dest_set_open ods_dest_with_pages ods_settings_set ods_stamp_tables
+#' @aliases ods_table_stamp_context sas_ods_dest sas_ods_settings
 #' @details
 #' ## Contracts of the exported internal ODS operations
 #'
@@ -83,10 +86,38 @@
 #'   returns marked listing.
 #' - \code{ods_cell_style}: Style attribute list of render model cells under style object
 #'   style and attrs; fails loud on unsupported cell style overrides.
+#' - \code{ods_dest_add_step}: Build HTML blocks and RTF entries of one step's ODS tables
+#'   from dest, ods_settings, options and proc; appends to open file buffers on a returned
+#'   sas_ods_dest and returns list(dest, html_out); fails loud on unsupported layouts or
+#'   options.
+#' - \code{ods_dest_close_file}: Close one destination file buffer on dest (writing HTML or
+#'   RTF with the document writers only when execute is TRUE and clearing the file slot;
+#'   for HTML also sets html_open FALSE); returns updated sas_ods_dest.
+#' - \code{ods_dest_html_string}: Render the open HTML file blocks of dest into one HTML
+#'   document string (or write file when non-NULL and return invisibly); fails loud when
+#'   no HTML file destination is open on the value.
+#' - \code{ods_dest_open_file}: Open an HTML or RTF file buffer on dest (list(file, outputs)
+#'   or list(file, outputs, bodytitle)) without writing a file; fails loud when that file
+#'   destination is already open or for HTML when dirname(file) does not exist; returns
+#'   updated sas_ods_dest (for HTML also sets html_open TRUE).
+#' - \code{ods_dest_set_open}: Set listing_open or html_open of dest (which is listing or
+#'   html, open one logical); returns updated sas_ods_dest with validated properties.
+#' - \code{ods_dest_with_pages}: Add n_new non-negative whole pages to lst_page_count of
+#'   dest; returns updated sas_ods_dest with integer page count.
 #' - \code{ods_header}: Build header tibble (level, text, span, columns, role) directly
 #'   without tibble overhead; returns tibble data frame.
+#' - \code{ods_settings_set}: Update named properties of a sas_ods_settings value via S7
+#'   set_props with type and validator checks; returns a new sas_ods_settings value and
+#'   leaves its input unchanged.
+#' - \code{ods_stamp_tables}: Stamp named context properties (via ...) onto tables in a
+#'   list, in one sas_ods_table or in tables of a sas_ods container; returns new values of
+#'   the same outer shape without mutating its input.
 #' - \code{ods_style}: Cached named ODS style object (RTF or HTMLBlue); unknown style
 #'   names fail loud with sasonr_unsupported.
+#' - \code{ods_table_stamp_context}: Return a new sas_ods_table with context properties
+#'   given by named ... arguments updated on its context via S7 set_props (step and line
+#'   coerced to integer and "" escapechar mapped to NULL as in the context constructor);
+#'   leaves the other table properties unchanged.
 #' - \code{print_listing_tables}: Concatenated listing lines of PROC PRINT tables tables at linesize
 #'   ls (via lst_c of listing_base_print); returns marked listing.
 #' - \code{proc_right_align}: Whether column info list formats values right-aligned (numeric
@@ -113,8 +144,14 @@
 #' - \code{sas_ods_context}: S7 context value of an ODS table (proc label, titles/footnotes,
 #'   centring, listing options and other context fields); validated S7
 #'   value.
+#' - \code{sas_ods_dest}: S7 destination value (listing_open, html_open, html_file,
+#'   rtf_file and lst_page_count, defaults TRUE, TRUE and 0L for the flags and count);
+#'   validated S7 value updated by the pure destination helpers.
 #' - \code{sas_ods_header}: Validated header tibble constructor for ODS tables (level, text,
 #'   span, columns, role); returns S7-compatible tibble.
+#' - \code{sas_ods_settings}: S7 ODS settings value (titles, footnotes, styled flags,
+#'   segment lists, escapechar default empty string, proclabel default NULL, ods_output
+#'   list and ods_trace default FALSE); validated S7 value updated via ods_settings_set.
 #' - \code{sas_table_template}: S7 table template object (name, kind, cols, header, display, rows,
 #'   notes, options); default kind base.print and default cols/header
 #'   from data.
@@ -156,8 +193,17 @@
 #' @export lst_title_mark
 #' @export lst_unit
 #' @export ods_cell_style
+#' @export ods_dest_add_step
+#' @export ods_dest_close_file
+#' @export ods_dest_html_string
+#' @export ods_dest_open_file
+#' @export ods_dest_set_open
+#' @export ods_dest_with_pages
 #' @export ods_header
+#' @export ods_settings_set
+#' @export ods_stamp_tables
 #' @export ods_style
+#' @export ods_table_stamp_context
 #' @export print_listing_tables
 #' @export proc_right_align
 #' @export proc_value_text
@@ -169,7 +215,9 @@
 #' @export sas_ods_by
 #' @export sas_ods_cols
 #' @export sas_ods_context
+#' @export sas_ods_dest
 #' @export sas_ods_header
+#' @export sas_ods_settings
 #' @export sas_table_template
 #' @export sql_header_lines
 #' @export sql_word_wrap

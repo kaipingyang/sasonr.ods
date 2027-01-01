@@ -1,4 +1,4 @@
-# Generated from formals() of shrink v2: locks the 44 keep export signatures.
+# Locks the 44 keep export signatures (sas_ods_context has two appended segment args).
 keep_contract_params <- function() {
   list(
     "hc" = c("text", "cs", "align", "kind"),
@@ -63,7 +63,9 @@ keep_contract_params <- function() {
       "styled",
       "escapechar",
       "line",
-      "listing"
+      "listing",
+      "title_segs",
+      "footnote_segs"
     ),
     "sas_ods_header" = c("level", "text", "span", "columns", "role"),
     "sas_table_template" = c(

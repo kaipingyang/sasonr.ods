@@ -817,7 +817,9 @@ sas_ods_context <- new_class(
     styled = class_logical,
     escapechar = class_any,
     line = class_any,
-    listing = class_any
+    listing = class_any,
+    title_segs = class_any,
+    footnote_segs = class_any
   ),
   constructor = function(
     proc = "",
@@ -833,7 +835,9 @@ sas_ods_context <- new_class(
     styled = FALSE,
     escapechar = NULL,
     line = NULL,
-    listing = NULL
+    listing = NULL,
+    title_segs = list(),
+    footnote_segs = list()
   ) {
     step <- sas_ods_as_integer(step)
     line <- sas_ods_as_integer(line)
@@ -852,7 +856,9 @@ sas_ods_context <- new_class(
       styled = styled,
       escapechar = escapechar,
       line = line,
-      listing = listing
+      listing = listing,
+      title_segs = title_segs,
+      footnote_segs = footnote_segs
     )
   },
   validator = function(self) {
@@ -910,9 +916,86 @@ sas_ods_context <- new_class(
       }
     }
     out <- c(out, sas_ods_check_listing(self@listing))
+    out <- c(out, sas_ods_check_segs(self@title_segs, "title_segs"))
+    out <- c(out, sas_ods_check_segs(self@footnote_segs, "footnote_segs"))
     out
   }
 )
+
+# TITLEn / FOOTNOTEn segment lists of lines 1-10: each non-NULL entry is a list
+# with character just (l, c, r or NA for default justification), text of the
+# same length, and one logical other flag (extra keys such as styled allowed).
+sas_ods_check_segs <- function(segs, prop) {
+  if (is.null(segs)) {
+    return(character())
+  }
+  if (!is.list(segs) || is.data.frame(segs) || length(segs) > 10L) {
+    return(paste0("`", prop, "` must be NULL or a list of at most 10 lines"))
+  }
+  bad <- vapply(
+    segs,
+    function(sg) {
+      if (is.null(sg)) {
+        return(FALSE)
+      }
+      if (!is.list(sg) || is.data.frame(sg)) {
+        return(TRUE)
+      }
+      if (!all(c("just", "text", "other") %in% names(sg))) {
+        return(TRUE)
+      }
+      if (!is.character(sg$just) || !is.character(sg$text) || anyNA(sg$text)) {
+        return(TRUE)
+      }
+      if (length(sg$just) != length(sg$text)) {
+        return(TRUE)
+      }
+      if (!is.logical(sg$other) || length(sg$other) != 1L || is.na(sg$other)) {
+        return(TRUE)
+      }
+      any(!is.na(sg$just) & !(sg$just %in% c("l", "c", "r")))
+    },
+    logical(1)
+  )
+  if (any(bad)) {
+    return(paste0(
+      "`",
+      prop,
+      "` lines must have character just (l, c, r or NA) and text of equal length and one logical other"
+    ))
+  }
+  character()
+}
+
+# Update named properties of a sas_ods_context with the same coercions as the
+# constructor (integer step/line, normalised runs, "" escapechar as NULL), with
+# S7 property checks and validator run via set_props().
+ods_context_set_props <- function(ctx, props) {
+  if (!length(props)) {
+    return(ctx)
+  }
+  nms <- names(props)
+  if (is.null(nms) || anyNA(nms) || any(!nzchar(nms))) {
+    rlang::abort("context properties must be named", class = "sasonr_error")
+  }
+  for (nm in c("step", "line")) {
+    hit <- which(nms == nm)
+    if (length(hit) == 1L && !is.null(props[[hit]])) {
+      props[hit] <- list(sas_ods_as_integer(props[[hit]]))
+    }
+  }
+  for (nm in c("title_runs", "footnote_runs")) {
+    hit <- which(nms == nm)
+    if (length(hit) == 1L && !is.null(props[[hit]])) {
+      props[hit] <- list(sas_ods_normalize_runs(props[[hit]]))
+    }
+  }
+  hit <- which(nms == "escapechar")
+  if (length(hit) == 1L && identical(props[[hit]], "")) {
+    props[hit] <- list(NULL)
+  }
+  do.call(S7::set_props, c(list(ctx), props))
+}
 
 sas_table_template <- new_class(
   "sas_table_template",

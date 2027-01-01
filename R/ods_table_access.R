@@ -1,3 +1,24 @@
+# Context fields of a sas_ods_table stored on its sas_ods_context (not in template
+# options) by ods_table_set().
+ods_table_context_fields <- c(
+  "proc",
+  "proc_title",
+  "proclabel",
+  "step",
+  "titles",
+  "footnotes",
+  "title_runs",
+  "footnote_runs",
+  "title_segs",
+  "footnote_segs",
+  "center",
+  "nocenter",
+  "styled",
+  "escapechar",
+  "line",
+  "listing"
+)
+
 # Reading an ODS table without knowing whether it is the legacy S3 tibble
 # `sasonr_ods_table` or the S7 `sas_ods_table` (B2 transition).  The old
 # attribute bags are the template options of the S7 table; the context fields
@@ -69,6 +90,8 @@ ods_table_get <- function(tbl, field, default = NULL) {
     footnotes = tbl@context@footnotes,
     title_runs = tbl@context@title_runs,
     footnote_runs = tbl@context@footnote_runs,
+    title_segs = tbl@context@title_segs,
+    footnote_segs = tbl@context@footnote_segs,
     center = tbl@context@center,
     nocenter = tbl@context@nocenter,
     styled = tbl@context@styled,
@@ -85,6 +108,12 @@ ods_table_get <- function(tbl, field, default = NULL) {
 ods_table_set <- function(tbl, field, value) {
   if (!S7::S7_inherits(tbl, sas_ods_table)) {
     attr(tbl, field) <- value
+    return(tbl)
+  }
+  if (field %in% ods_table_context_fields) {
+    props <- list(value)
+    names(props) <- field
+    tbl@context <- ods_context_set_props(tbl@context, props)
     return(tbl)
   }
   switch(
@@ -111,10 +140,6 @@ ods_table_set <- function(tbl, field, value) {
         )
       }
       tbl@by <- value
-      tbl
-    },
-    proc = {
-      tbl@context <- S7::set_props(tbl@context, proc = value)
       tbl
     },
     template = {
