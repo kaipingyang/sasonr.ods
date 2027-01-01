@@ -1,3 +1,20 @@
+# sasonr.ods 0.0.0.9011
+
+* Move the session method of `sas_ods_html()` to the package that owns
+  sessions; this package now registers no session method and its R sources
+  and `NAMESPACE` contain no session class references. The public standalone
+  `sas_ods_html()` signature and examples are unchanged.
+
+* `sas_ods_html()` on a `sas_ods` container or a stamped `sas_ods_table` now
+  renders the context titles and footnotes of its tables, grouped by shared
+  context so each context's titles and footnotes are drawn once per group
+  instead of being dropped.
+
+* The manifest `inst/internal_api.txt` and export counts are unchanged here
+  (still 63 internal export names in the manifest and 68 exported names in
+  `NAMESPACE`); the 63 internal exports remain transitional and shrink in
+  later Core steps.
+
 # sasonr.ods 0.0.0.9010
 
 * Add `Remotes` for `kaipingyang/sasonr.functions` and `kaipingyang/sasonr.lang`

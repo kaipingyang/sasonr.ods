@@ -22,8 +22,10 @@ a character string (the style sheet of the package is embedded).  It is a
 public standalone renderer: \code{x} can be a \code{sas_ods_table}, an \code{sas_ods}
 container or a list of \code{sas_ods_table} objects.  A plain data-frame
 \code{sas_ods_table()} built with no procedure layout renders with the default
-layout derived from its columns, variable labels and formats.  Other
-packages register methods for their own result and session classes.
+layout derived from its columns, variable labels and formats.  On a
+\code{sas_ods} container or a stamped \code{sas_ods_table} its context titles and
+footnotes are drawn once per shared context group.  Other packages
+register methods for their own result and session classes.
 }
 \details{
 When \code{file} is \code{NULL} the HTML string is returned; when \code{file} is a single

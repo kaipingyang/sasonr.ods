@@ -1114,8 +1114,10 @@ render_html_output <- function(o, anchors = NULL) {
 #' public standalone renderer: `x` can be a `sas_ods_table`, an `sas_ods`
 #' container or a list of `sas_ods_table` objects.  A plain data-frame
 #' `sas_ods_table()` built with no procedure layout renders with the default
-#' layout derived from its columns, variable labels and formats.  Other
-#' packages register methods for their own result and session classes.
+#' layout derived from its columns, variable labels and formats.  On a
+#' `sas_ods` container or a stamped `sas_ods_table` its context titles and
+#' footnotes are drawn once per shared context group.  Other packages
+#' register methods for their own result and session classes.
 #'
 #' When `file` is `NULL` the HTML string is returned; when `file` is a single
 #' path the document is written there and returned invisibly.
@@ -1140,24 +1142,9 @@ render_html_output <- function(o, anchors = NULL) {
 sas_ods_html <- function(x, file = NULL) UseMethod("sas_ods_html")
 
 #' @export
-sas_ods_html.SasSession <- function(x, file = NULL) {
-  f <- x$ods_html_file
-  if (is.null(f)) {
-    rlang::abort(
-      c(
-        "The session has no open HTML destination.",
-        i = "Open one with `sas_ods_open(s, \"html\", file = )`; a result gives its HTML with `sas_ods_html(res)`."
-      ),
-      class = "sasonr_error"
-    )
-  }
-  html_document(unlist(lapply(f$outputs, render_html_output)), NULL, file)
-}
-
-#' @export
 sas_ods_html.default <- function(x, file = NULL) {
   rlang::abort(
-    "`x` must be a session, a result of sas_run() or of a procedure (sas_proc_means()), or an ODS table of a program result.",
+    "`x` must be a result of sas_run() or of a procedure (sas_proc_means()), an ODS table of a program result, a sas_ods value or a non-empty list of ODS tables.",
     class = "sasonr_error"
   )
 }
@@ -1176,16 +1163,65 @@ sas_ods_html.sasonr_result <- function(x, file = NULL) {
   html_document(body, NULL, file)
 }
 
+# Render tables with their stamped context titles and footnotes via the
+# shared HTML renderer: consecutive tables with the same context values form
+# one group whose titles and footnotes are drawn once.
+ods_html_context_document <- function(tables, file = NULL) {
+  n <- length(tables)
+  if (n == 0L) {
+    return(sas_ods_html.default(tables, file))
+  }
+  keys <- lapply(tables, function(tb) {
+    ctx <- tb@context
+    list(
+      ctx@proc,
+      ctx@step,
+      ctx@titles,
+      ctx@footnotes,
+      ctx@proclabel,
+      ctx@title_segs,
+      ctx@footnote_segs,
+      isTRUE(ctx@styled),
+      ctx@center,
+      ctx@nocenter
+    )
+  })
+  same <- if (n == 1L) {
+    logical(0)
+  } else {
+    unlist(
+      mapply(identical, keys[-1L], keys[-n], SIMPLIFY = TRUE, USE.NAMES = FALSE),
+      use.names = FALSE
+    )
+  }
+  grp <- cumsum(c(TRUE, !same))
+  pieces <- split(seq_len(n), grp)
+  blocks <- lapply(pieces, function(ix) {
+    ctx <- tables[[ix[[1L]]]]@context
+    group_tables <- tables[ix]
+    proc <- ctx@proc
+    tpl <- vapply(group_tables, function(tb) ods_table_get(tb, "template") %||% "", character(1))
+    if (any(tpl %in% html_undrawn)) {
+      abort_unsupported(paste0("the HTML output of PROC ", toupper(proc)))
+    }
+    render_html_output(list(
+      proc = proc,
+      line = ctx@line,
+      titles = ctx@titles,
+      footnotes = ctx@footnotes,
+      tables = group_tables,
+      center = if (isFALSE(ctx@center) || isTRUE(ctx@nocenter)) FALSE else TRUE,
+      styled = isTRUE(ctx@styled),
+      proclabel = ctx@proclabel
+    ))
+  })
+  body <- unlist(blocks, use.names = FALSE)
+  html_document(body, NULL, file)
+}
+
 #' @export
 sas_ods_html.sas_ods_table <- function(x, file = NULL) {
-  sas_ods_html(
-    structure(
-      list(x),
-      class = "sasonr_ods_list",
-      sasonr_log = attr(x, "sasonr_log", exact = TRUE)
-    ),
-    file
-  )
+  ods_html_context_document(list(x), file)
 }
 
 # An S7 object's class is `sasonr.ods::sas_ods_table`; register the method
@@ -1194,7 +1230,7 @@ S7::method(sas_ods_html, sas_ods_table) <- sas_ods_html.sas_ods_table
 
 #' @export
 sas_ods_html.sas_ods <- function(x, file = NULL) {
-  sas_ods_html(x@tables, file = file)
+  ods_html_context_document(x@tables, file)
 }
 
 S7::method(sas_ods_html, sas_ods) <- sas_ods_html.sas_ods
