@@ -18,6 +18,7 @@
 #' @aliases render_cell_positions render_cells render_cols render_html_grid render_html_output
 #' @aliases render_join_lines render_rows rtf_write_document tab_layout_fail
 #' @aliases validate_sasonr_render_table
+#' @aliases layout_print layout_report layout_tabulate listing_base_print listing_base_report print_listing_tables report_listing_tables tab_listing_tables report_heading_lines report_flow_lines report_listing_render tab_wrap sql_header_lines sql_word_wrap
 #' @keywords internal
 #' @export html_center
 #' @export log_wrap
@@ -66,4 +67,18 @@ NULL
 #' @export rtf_write_document
 #' @export tab_layout_fail
 #' @export validate_sasonr_render_table
+#' @export layout_print
+#' @export layout_report
+#' @export layout_tabulate
+#' @export listing_base_print
+#' @export listing_base_report
+#' @export print_listing_tables
+#' @export report_listing_tables
+#' @export tab_listing_tables
+#' @export report_heading_lines
+#' @export report_flow_lines
+#' @export report_listing_render
+#' @export tab_wrap
+#' @export sql_header_lines
+#' @export sql_word_wrap
 NULL

@@ -1,0 +1,117 @@
+# Standalone listing rendering of ODS tables (spec 26 section 10: public API
+# sas_ods_listing(), and R3: destination layout and listing renderers in ODS).
+
+# Render one run of tables sharing a listing template kind.
+ods_listing_run <- function(tables, kind) {
+  ls <- as.integer(
+    (ods_table_get(tables[[1L]], "listing") %||% list())$linesize %||% 132L
+  )
+  switch(
+    kind,
+    base.print = print_listing_tables(tables, ls),
+    base.report = {
+      opts <- ods_table_get(tables[[1L]], "listing") %||% list()
+      ps <- opts$pagesize %||% Inf
+      titles <- ods_table_get(tables[[1L]], "titles") %||% character()
+      foot <- ods_table_get(tables[[1L]], "footnotes")
+      nfoot <- if (is.null(foot)) NA_integer_ else length(foot)
+      do.call(
+        lst_c,
+        lapply(
+          tables,
+          listing_base_report,
+          ls = ls,
+          ps = ps,
+          ntitle = length(titles),
+          nfoot = nfoot
+        )
+      )
+    },
+    base.tabulate = tab_listing_tables(tables, ls),
+    abort_unsupported(
+      paste0("sas_ods_listing() does not render ODS template ", kind, " yet")
+    )
+  )
+}
+
+# Listing lines of a list of ODS tables: consecutive tables of one template
+# kind share their listing renderer (BY lines included), runs joined by lst_c().
+ods_listing_lines_of <- function(tables) {
+  if (length(tables) == 0L) {
+    return(character())
+  }
+  if (!all(vapply(tables, ods_table_is, logical(1)))) {
+    abort_unsupported("sas_ods_listing() expects ODS tables")
+  }
+  tmpls <- vapply(tables, function(tb) ods_table_get(tb, "template"), "", USE.NAMES = FALSE)
+  rl <- rle(tmpls)
+  idx <- rep(seq_along(rl$lengths), rl$lengths)
+  idx_vals <- seq_along(rl$lengths)
+  parts <- vector("list", length(idx_vals))
+  for (g in seq_along(idx_vals)) {
+    i0 <- which(idx == idx_vals[g])
+    run_tmpl <- tmpls[i0[1L]]
+    if (!run_tmpl %in% c("base.print", "base.report", "base.tabulate")) {
+      abort_unsupported(paste0("sas_ods_listing() does not render ODS template ", run_tmpl, " yet"))
+    }
+    parts[g] <- list(ods_listing_run(tables[i0], run_tmpl))
+  }
+  merged <- do.call(lst_c, parts)
+  as.character(lst_console(merged))
+}
+
+#' Listing text of ODS tables
+#'
+#' Renders PRINT, REPORT and TABULATE ODS tables to listing text lines with the
+#' listing renderers of `sasonr.ods` (the package does not load or call the core
+#' package). Consecutive tables of the same template share one listing run.
+#' Session objects and results of `sas_run()` keep their `sas_ods_listing()`
+#' methods in the core package.
+#'
+#' @param x A `sas_ods_table`, a `sas_ods` container, or a list of ODS tables.
+#' @param file `NULL` (return the lines), or a single path written with
+#'   `writeLines()` (returns the lines invisibly).
+#' @return A character vector of listing lines (invisibly when `file` is given).
+#' @examples
+#' \dontrun{
+#' # with tables from a result of a PROC PRINT, REPORT or TABULATE step
+#' o <- sasonr.ods::sas_ods_listing(tables)
+#' }
+#' @export
+sas_ods_listing <- function(x, file = NULL) UseMethod("sas_ods_listing")
+
+#' @export
+sas_ods_listing.default <- function(x, file = NULL) {
+  rlang::abort(
+    "`x` must be a sas_ods_table, a sas_ods object or a list of ODS tables.",
+    class = "sasonr_error"
+  )
+}
+
+#' @export
+sas_ods_listing.sas_ods <- function(x, file = NULL) {
+  lines <- ods_listing_lines_of(x@tables)
+  if (is.null(file)) {
+    return(lines)
+  }
+  writeLines(lines, file)
+  invisible(lines)
+}
+
+#' @export
+sas_ods_listing.sas_ods_table <- function(x, file = NULL) {
+  sas_ods_listing(list(x), file = file)
+}
+
+#' @export
+sas_ods_listing.list <- function(x, file = NULL) {
+  lines <- ods_listing_lines_of(x)
+  if (is.null(file)) {
+    return(lines)
+  }
+  writeLines(lines, file)
+  invisible(lines)
+}
+
+S7::method(sas_ods_listing, sas_ods) <- sas_ods_listing.sas_ods
+S7::method(sas_ods_listing, sas_ods_table) <- sas_ods_listing.sas_ods_table

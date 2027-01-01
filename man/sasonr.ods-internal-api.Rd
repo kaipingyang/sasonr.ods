@@ -47,6 +47,20 @@
 \alias{rtf_write_document}
 \alias{tab_layout_fail}
 \alias{validate_sasonr_render_table}
+\alias{layout_print}
+\alias{layout_report}
+\alias{layout_tabulate}
+\alias{listing_base_print}
+\alias{listing_base_report}
+\alias{print_listing_tables}
+\alias{report_listing_tables}
+\alias{tab_listing_tables}
+\alias{report_heading_lines}
+\alias{report_flow_lines}
+\alias{report_listing_render}
+\alias{tab_wrap}
+\alias{sql_header_lines}
+\alias{sql_word_wrap}
 \title{Internal ODS API used by sasonr}
 \description{
 These internal functions and objects are exported only because the
