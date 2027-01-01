@@ -16,8 +16,9 @@ A \code{sas_ods} S7 value object.
 \code{sas_ods} holds the ODS tables of a step, a session or a program result in
 \verb{@tables}. Its computed read-only properties give the rest without storing
 copies: \verb{@output} (the data components by table name, stacked when a table
-name occurs more than once), \verb{@names} and \verb{@paths} (ODS TRACE names and
-paths).
+name occurs more than once), \verb{@listing} (listing text lines rendered by ODS
+for PRINT, REPORT and TABULATE tables), \verb{@names} and \verb{@paths} (ODS TRACE names
+and paths).
 }
 \examples{
 a <- sas_ods_table(data.frame(x = c(1, 2)), name = "Summary")

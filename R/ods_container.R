@@ -4,9 +4,9 @@
 # properties, so nothing is stored twice:
 #   @tables  list of sas_ods_table
 #   @output  the ODS OUTPUT data sets by table name
+#   @listing  listing text lines of the tables (PRINT, REPORT and TABULATE)
 #   @names   table names (ODS TRACE information)
 #   @paths   table paths (ODS TRACE information)
-# `@listing` is added in block B5 together with the listing renderers.
 # A caller whose tables need an ODS OUTPUT writer (the core for a procedure
 # result) subclasses `sas_ods` and overrides only the `@output` getter.
 
@@ -33,8 +33,9 @@ sas_ods_output_default <- function(tables) {
 #' `sas_ods` holds the ODS tables of a step, a session or a program result in
 #' `@tables`. Its computed read-only properties give the rest without storing
 #' copies: `@output` (the data components by table name, stacked when a table
-#' name occurs more than once), `@names` and `@paths` (ODS TRACE names and
-#' paths).
+#' name occurs more than once), `@listing` (listing text lines rendered by ODS
+#' for PRINT, REPORT and TABULATE tables), `@names` and `@paths` (ODS TRACE names
+#' and paths).
 #'
 #' @param tables A `sas_ods_table` or a list of `sas_ods_table` objects.
 #' @return A `sas_ods` S7 value object.
@@ -52,6 +53,10 @@ sas_ods <- S7::new_class(
     output = S7::new_property(
       S7::class_list,
       getter = function(self) sas_ods_output_default(self@tables)
+    ),
+    listing = S7::new_property(
+      S7::class_character,
+      getter = function(self) ods_listing_lines_of(self@tables)
     ),
     names = S7::new_property(
       S7::class_character,

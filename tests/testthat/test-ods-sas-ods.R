@@ -19,17 +19,17 @@ sas_ods_test_tables <- function() {
   )
 }
 
-test_that("sas_ods stores only tables and computes output, names and paths", {
+test_that("sas_ods stores only tables and computes output, listing, names and paths", {
   tabs <- sas_ods_test_tables()
   o <- sas_ods(tabs)
-  expect_identical(names(S7::props(o)), c("tables", "output", "names", "paths"))
+  expect_identical(S7::prop_names(o), c("tables", "output", "listing", "names", "paths"))
   expect_identical(o@tables, tabs)
   expect_identical(o@names, c("Summary", "Moments"))
   expect_identical(o@paths, c("Means.Summary", "Univariate.Moments"))
   expect_identical(o@output$Summary, tabs[[1]]@data)
   expect_identical(o@output$Moments, data.frame(n = 4))
   expect_identical(names(o@output), c("Summary", "Moments"))
-  expect_error(o@listing, "Property not found")
+  expect_error(o@listing, "does not render ODS template")
   expect_error(o@output_inputs, "Property not found")
 
   one <- sas_ods(tabs[[1]])
@@ -40,6 +40,7 @@ test_that("sas_ods stores only tables and computes output, names and paths", {
   expect_length(empty@tables, 0L)
   expect_identical(empty@output, list())
   expect_identical(empty@names, character())
+  expect_identical(empty@listing, character())
 })
 
 test_that("computed properties of sas_ods are read-only", {
@@ -47,6 +48,7 @@ test_that("computed properties of sas_ods are read-only", {
   expect_error(o@names <- "x", "read-only")
   expect_error(o@paths <- "x", "read-only")
   expect_error(o@output <- list(), "read-only")
+  expect_error(o@listing <- character(), "read-only")
 })
 
 test_that("tables of one name are stacked by default in @output", {
