@@ -32,10 +32,10 @@ test_that("sas_ods_rtf() renders an ODS table to RTF text and writes a file with
   expect_error(sas_ods_rtf(42), "must be an ODS table")
 })
 
-test_that("sas_proc_template() is exported, fails loud and its example runs", {
-  expect_true("sas_proc_template" %in% getNamespaceExports("sasonr.ods"))
+test_that("sas_proc_template() stays internal, fails loud and is not exported", {
+  expect_false("sas_proc_template" %in% getNamespaceExports("sasonr.ods"))
   cls <- tryCatch(
-    sasonr.ods::sas_proc_template("proc template; run;"),
+    sas_proc_template("proc template; run;"),
     error = function(e) class(e)[1L]
   )
   expect_identical(cls, "sasonr_unsupported")
