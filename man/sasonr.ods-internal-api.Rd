@@ -7,14 +7,16 @@
 \alias{html_escape}
 \alias{html_grid_cells}
 \alias{html_undrawn}
+\alias{layout_print}
+\alias{layout_report}
+\alias{layout_tabulate}
+\alias{listing_base_print}
+\alias{listing_base_report}
 \alias{log_html_escape}
-\alias{html_center}
-\alias{log_wrap}
 \alias{log_split_lines}
 \alias{lst_by_block}
 \alias{lst_c}
 \alias{lst_console}
-\alias{lst_keep_trailing_blanks}
 \alias{lst_lines}
 \alias{lst_lines_up}
 \alias{lst_marked}
@@ -24,46 +26,142 @@
 \alias{lst_text}
 \alias{lst_title_mark}
 \alias{lst_unit}
-\alias{new_sasonr_render_table}
 \alias{ods_cell_style}
-\alias{ods_cols}
 \alias{ods_header}
 \alias{ods_style}
+\alias{print_listing_tables}
 \alias{proc_right_align}
 \alias{proc_value_text}
 \alias{render_cell_lines}
+\alias{render_html_grid}
+\alias{render_html_output}
+\alias{report_listing_tables}
+\alias{rtf_write_document}
 \alias{sas_ods_by}
 \alias{sas_ods_cols}
 \alias{sas_ods_context}
 \alias{sas_ods_header}
 \alias{sas_table_template}
-\alias{render_cell_positions}
-\alias{render_cells}
-\alias{render_cols}
-\alias{render_html_grid}
-\alias{render_html_output}
-\alias{render_join_lines}
-\alias{render_rows}
-\alias{rtf_write_document}
-\alias{tab_layout_fail}
-\alias{validate_sasonr_render_table}
-\alias{layout_print}
-\alias{layout_report}
-\alias{layout_tabulate}
-\alias{listing_base_print}
-\alias{listing_base_report}
-\alias{print_listing_tables}
-\alias{report_listing_tables}
-\alias{tab_listing_tables}
-\alias{report_heading_lines}
-\alias{report_flow_lines}
-\alias{report_listing_render}
-\alias{tab_wrap}
 \alias{sql_header_lines}
 \alias{sql_word_wrap}
+\alias{tab_layout_fail}
+\alias{tab_listing_tables}
 \title{Internal ODS API used by sasonr}
 \description{
-These internal functions and objects are exported only because the
-core package imports them. They are not a stable user interface.
+Internal functions exported for the core's ODS operations and contract tests.
+Each entry below documents its return value or fail-loud rule; argument
+names are checked by the package's signature contract test.
+}
+\details{
+\subsection{Contracts of the exported internal ODS operations}{
+\itemize{
+\item \code{hc}: Build one HTML grid cell record (text, column span cs, align,
+kind) for the HTML grid builder; returns a list of cell fields.
+\item \code{html_document}: Wrap HTML body and optional log_html in the HTML document with the
+embedded ODS stylesheet; returns character string or writes file
+invisibly.
+\item \code{html_escape}: Escape &, <, > and double quotes in text for HTML markup; returns
+character vector.
+\item \code{html_grid_cells}: Validate and normalise HTML grid cell vectors (r0, c0 with
+optional r1, c1 spans, text, kind, align, attrs); returns the
+normalised list structure.
+\item \code{html_undrawn}: Character constant of ODS template kinds that have no HTML view
+and fail loud in HTML rendering.
+\item \code{layout_print}: Destination layout of a PROC PRINT table tb for dest (listing,
+html or rtf); returns render-table model list; fails loud on
+unsupported headings or widths.
+\item \code{layout_report}: Destination layout of a PROC REPORT table tb for dest (listing or
+rtf, rtf via layout_report_rtf); returns render model; fails loud
+on unsupported headings or options.
+\item \code{layout_tabulate}: Destination grid layout of a PROC TABULATE table tb for dest
+(listing, html or rtf); returns list with cells, cols, rows and
+grid; fails loud on unsupported cells.
+\item \code{listing_base_print}: Listing lines of one PROC PRINT table tb at linesize ls
+(print_listing_render of layout_print); returns marked listing
+lines.
+\item \code{listing_base_report}: Listing lines of one PROC REPORT table tb at linesize ls and
+pagesize ps with ntitle/nfoot title/footnote counts; returns
+marked listing lines.
+\item \code{log_html_escape}: Escape &, < and > (not quotes) in text for HTML log fragments;
+returns character vector.
+\item \code{log_split_lines}: Split log lines x on newlines (marking put lines where put is
+TRUE); returns list(lines, put); NA lines abort with an internal
+error.
+\item \code{lst_by_block}: Build a BY-group header block listing piece with blank_before
+blank line control; returns marked listing.
+\item \code{lst_c}: Concatenate marked listing pieces keeping unit/BY/page mark
+attributes aligned; returns combined marked listing.
+\item \code{lst_console}: Console view of page-marked listing x: page marks become one blank
+line between pages; returns plain character vector.
+\item \code{lst_lines}: Mark character lines as listing lines with sequential unit
+numbers; returns marked listing.
+\item \code{lst_lines_up}: Mark lines as listing lines centred with round-up offset (up
+attribute TRUE); returns marked listing.
+\item \code{lst_marked}: TRUE when listing has listing-unit marks or is empty; logical
+scalar used to distinguish marked listings from plain vectors.
+\item \code{lst_page_break}: One-element page-break mark element for listings; combine with
+lst_c().
+\item \code{lst_paginate}: Paginate marked listing lst under options list o (formdlim,
+linesize, center) with first-page flag and source line; returns
+page-marked listing, fails loud on bad lines/marks.
+\item \code{lst_sub}: Subset listing lines lst by indices i preserving listing mark
+attributes; returns marked listing.
+\item \code{lst_text}: Render page marks of a page-marked listing into listing-file lines
+(form feed prefix on first line of page); returns plain character
+vector.
+\item \code{lst_title_mark}: Mark TITLE lines as listing title elements so pagination places
+them above page body; returns marked listing.
+\item \code{lst_unit}: Group lines into one centring unit of a listing (units = 1);
+returns marked listing.
+\item \code{ods_cell_style}: Style attribute list of render model cells under style object
+style and attrs; fails loud on unsupported cell style overrides.
+\item \code{ods_header}: Build header tibble (level, text, span, columns, role) directly
+without tibble overhead; returns tibble data frame.
+\item \code{ods_style}: Cached named ODS style object (RTF or HTMLBlue); unknown style
+names fail loud with sasonr_unsupported.
+\item \code{print_listing_tables}: Concatenated listing lines of PROC PRINT tables tables at linesize
+ls (via lst_c of listing_base_print); returns marked listing.
+\item \code{proc_right_align}: Whether column info list formats values right-aligned (numeric
+without user label format); returns one logical.
+\item \code{proc_value_text}: Display string of value x under column info$fmt (trimmed and
+formatted); returns character scalar.
+\item \code{render_cell_lines}: List of line vectors per cell of render model x (split x$lines by
+cells$nline); returns list of character vectors.
+\item \code{render_html_grid}: Render HTML table markup from grid cells, nrow, nhead and summary
+caption; returns character vector of HTML lines.
+\item \code{render_html_output}: Render procedure output list o (proc, titles, footnotes, tables,
+format flags) to HTML under titles and BY lines; fails loud on
+styled title/footnote runs.
+\item \code{report_listing_tables}: Listing lines of PROC REPORT tables tables under settings (S7
+settings with titles, footnotes, linesize, pagesize); returns
+marked listing via lst_c.
+\item \code{rtf_write_document}: Write procedure outputs list outputs to RTF file file (bodytitle
+flag); writes file and returns invisibly.
+\item \code{sas_ods_by}: S7 BY-line value object (values list, text line, group id, info
+list); validated S7 value.
+\item \code{sas_ods_cols}: Column-specification tibble for ODS tables (name, label, format,
+align, role, hidden, width, var, stat, info); validates columns
+and lengths.
+\item \code{sas_ods_context}: S7 context value of an ODS table (proc label, titles/footnotes,
+centring, listing options and other context fields); validated S7
+value.
+\item \code{sas_ods_header}: Validated header tibble constructor for ODS tables (level, text,
+span, columns, role); returns S7-compatible tibble.
+\item \code{sas_table_template}: S7 table template object (name, kind, cols, header, display, rows,
+notes, options); default kind base.print and default cols/header
+from data.
+\item \code{sql_header_lines}: Split heading h into 1-2 lines at underscore or blanks with word
+wrap; returns list(lines, width); fails loud on unsupported
+multiple-blank splits.
+\item \code{sql_word_wrap}: Wrap blank-separated label h at blanks only to width max(width,
+longest word); returns list(lines, width); fails loud on
+consecutive blanks.
+\item \code{tab_layout_fail}: Return a function raising sasonr_unsupported for destination dest
+(listing, html, rtf) with a message naming that destination.
+\item \code{tab_listing_tables}: Listing lines of PROC TABULATE tables at linesize ls (panels, BY
+lines, page breaks and Continued lines); returns marked listing
+with pages/groups/units/by attributes.
+}
+}
 }
 \keyword{internal}
