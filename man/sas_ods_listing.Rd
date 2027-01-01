@@ -13,7 +13,9 @@ sas_ods_listing(x, file = NULL)
 \code{writeLines()} (returns the lines invisibly).}
 }
 \value{
-A character vector of listing lines (invisibly when \code{file} is given).
+A \code{sas_listing} character vector of listing lines (invisibly when
+\code{file} is given). \code{as.character()} gives the bare character vector; its
+\code{print()} method writes the lines without quotes or row indices.
 }
 \description{
 Renders PRINT, REPORT and TABULATE ODS tables to listing text lines with
@@ -26,8 +28,7 @@ formats.
 \examples{
 d <- data.frame(grp = c("a", "b"), x = c(1.5, 2.5))
 tbl <- sas_ods_table(d, name = "Summary")
-lines <- sas_ods_listing(tbl)
-substr(lines[1L], 1L, 40L)
+sas_ods_listing(tbl)
 f <- tempfile(fileext = ".txt")
 invisible(sas_ods_listing(tbl, file = f))
 }

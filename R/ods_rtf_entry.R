@@ -27,13 +27,13 @@ ods_rtf_table_rows <- function(tb, style_obj, index0) {
 #' (`sas_ods_table`), a list of ODS tables or a `sas_ods` container (`x@tables`).
 #' A plain data-frame `sas_ods_table()` with no procedure layout renders with
 #' the default layout derived from its columns, labels and formats. The
-#' `style` is a style name (default `"RTF"`) or a `sas_style` object; unknown
+#' `style` is a style name (default `"RTF"`) or a `sas_ods_style` object; unknown
 #' styles and other table templates fail loud with `sasonr_unsupported`.
 #'
 #' @param x An ODS table, a list of ODS tables, or a `sas_ods` object.
 #' @param file `NULL` to return the RTF text lines, or a single path written
 #'   with `writeLines()`.
-#' @param style An ODS style name (`"RTF"` default) or a `sas_style` object.
+#' @param style An ODS style name (`"RTF"` default) or a `sas_ods_style` object.
 #' @return A character vector of RTF text lines (invisibly when `file` is
 #'   given).
 #' @examples

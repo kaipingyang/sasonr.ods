@@ -33,7 +33,7 @@ d <- data.frame(grp = c("a", "b"), x = c(1.5, 2.5))
 attr(d$x, "label") <- "Value"
 tbl <- sas_ods_table(d, name = "Summary", label = "Summary statistics")
 
-print(sas_ods_listing(tbl))
+sas_ods_listing(tbl)
 rtf <- sas_ods_rtf(tbl)
 substr(rtf[1L], 1L, 40L)
 

@@ -15,7 +15,8 @@ test_that("plain numeric and character table renders in listing, RTF and HTML", 
   f_lst <- withr::local_tempfile(fileext = ".txt")
   out_l <- sas_ods_listing(tbl, file = f_lst)
   expect_identical(out_l, lines)
-  expect_identical(readLines(f_lst, warn = FALSE), lines)
+  expect_s3_class(lines, "sas_listing")
+  expect_identical(readLines(f_lst, warn = FALSE), as.character(lines))
 
   rtf <- sas_ods_rtf(tbl)
   expect_true(is.character(rtf) && length(rtf) > 3L)

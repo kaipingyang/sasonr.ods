@@ -1,3 +1,22 @@
+# sasonr.ods 0.0.0.9012
+
+* Breaking: the public style constructor `sas_style()` is renamed to
+  `sas_ods_style()` with the same `name = "RTF"` default and S7 value
+  properties. The old name `sas_style` is removed with no alias before public
+  release.
+
+* `sas_ods_listing()` now returns a `sas_listing` character vector (plain
+  character vector under the class, so `is.character()` and `as.character()`
+  behave as before) whose `print()` method writes the listing lines with
+  `cat()` without row indices or quotes and returns invisibly. When `file` is
+  given the bare lines are written and the `sas_listing` value is returned
+  invisibly, matching the previous return convention.
+
+* Complete the `_pkgdown.yml` reference index for all six public topics:
+  `sas_ods_table`, `sas_ods`, `sas_ods_listing`, `sas_ods_rtf`, `sas_ods_html`
+  and `sas_ods_style`. Exported names and the
+  63-name internal manifest are unchanged.
+
 # sasonr.ods 0.0.0.9011
 
 * Move the session method of `sas_ods_html()` to the package that owns

@@ -12,7 +12,7 @@ sas_ods_rtf(x, file = NULL, style = "RTF")
 \item{file}{\code{NULL} to return the RTF text lines, or a single path written
 with \code{writeLines()}.}
 
-\item{style}{An ODS style name (\code{"RTF"} default) or a \code{sas_style} object.}
+\item{style}{An ODS style name (\code{"RTF"} default) or a \code{sas_ods_style} object.}
 }
 \value{
 A character vector of RTF text lines (invisibly when \code{file} is
@@ -24,7 +24,7 @@ lines (standalone, without any other \code{sasonr} package). \code{x} is an ODS 
 (\code{sas_ods_table}), a list of ODS tables or a \code{sas_ods} container (\code{x@tables}).
 A plain data-frame \code{sas_ods_table()} with no procedure layout renders with
 the default layout derived from its columns, labels and formats. The
-\code{style} is a style name (default \code{"RTF"}) or a \code{sas_style} object; unknown
+\code{style} is a style name (default \code{"RTF"}) or a \code{sas_ods_style} object; unknown
 styles and other table templates fail loud with \code{sasonr_unsupported}.
 }
 \examples{

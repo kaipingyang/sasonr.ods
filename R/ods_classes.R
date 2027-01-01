@@ -16,12 +16,12 @@
 # - `sas_ods_context`: the per-step context (`proc`, `proc_title`,
 #   `proclabel`, `step`, the title and footnote lines and their runs, the
 #   list geometry and `line`).
-# - `sas_style`: `name`, `parent`, the `fonts` and `colors` tables and the
+# - `sas_ods_style`: `name`, `parent`, the `fonts` and `colors` tables and the
 #   `elements` table (one row per style element, one column per attribute).
 #
 # `sas_ods_cols()`, `sas_ods_header()`, `sas_ods_by()`, `sas_ods_context()`,
 # `sas_table_template()`, `sas_style_new()` and `sas_style_names()` stay
-# internal in B1. `sas_style()` and `sas_ods_table()` are the public
+# internal in B1. `sas_ods_style()` and `sas_ods_table()` are the public
 # constructors.
 #
 # Validators run at construction (and on `@<-`, as S7 does) and their
@@ -1102,7 +1102,7 @@ sas_table_template <- new_class(
 
 # The style class. The public constructor takes a shipped style name; the
 # internal sas_style_new() hands the class constructor a spec object through
-# the same `name` argument so the public signature stays sas_style(name).
+# the same `name` argument so the public signature stays sas_ods_style(name).
 sas_style_cache <- new.env(parent = emptyenv())
 
 sas_style_names <- function() {
@@ -1111,20 +1111,20 @@ sas_style_names <- function() {
 
 #' ODS style
 #'
-#' `sas_style()` gives one of the shipped ODS styles as a `sas_style` value
+#' `sas_ods_style()` gives one of the shipped ODS styles as a `sas_ods_style` value
 #' object: its element table (one row per style element, one column per
 #' attribute), its font table and its colour table. An unknown style name
 #' fails loud.
 #'
 #' @param name The name of a shipped ODS style: `"RTF"` or `"HTMLBlue"`.
-#' @return A `sas_style` S7 value object.
+#' @return A `sas_ods_style` S7 value object.
 #' @examples
-#' st <- sas_style("RTF")
+#' st <- sas_ods_style("RTF")
 #' st@name
 #' head(st@elements[, c("element", "font", "size")])
 #' @export
-sas_style <- new_class(
-  "sas_style",
+sas_ods_style <- new_class(
+  "sas_ods_style",
   properties = list(
     name = class_character,
     parent = class_any,
@@ -1170,7 +1170,7 @@ sas_style <- new_class(
 )
 
 sas_style_new <- function(name, elements, fonts = NULL, colors = NULL, parent = NULL) {
-  sas_style(structure(
+  sas_ods_style(structure(
     list(
       name = name,
       parent = parent,

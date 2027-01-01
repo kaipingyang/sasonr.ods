@@ -5,7 +5,12 @@ reference:
 - title: ODS output
   desc: The output of the ODS destinations.
   contents:
+  - sas_ods_table
+  - sas_ods
+  - sas_ods_listing
+  - sas_ods_rtf
   - sas_ods_html
+  - sas_ods_style
 - title: Internal
   contents:
   - has_keyword("internal")

@@ -4,7 +4,7 @@ test_that("sas_ods @listing computes listing lines of PRINT, REPORT and TABULATE
   ex <- b4_expected_listing()
 
   o <- sas_ods(list(ft$print, ft$report, ft$tabulate))
-  expect_identical(o@listing, sas_ods_listing(o))
+  expect_identical(o@listing, as.character(sas_ods_listing(o)))
   expect_identical(o@listing, c(ex$print, ex$report, ex$tabulate))
   expect_true(is.character(o@listing))
 

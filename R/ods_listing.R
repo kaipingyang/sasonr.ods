@@ -34,6 +34,12 @@ ods_listing_run <- function(tables, kind) {
   )
 }
 
+# Attach the small S3 print class on the character vector of listing lines
+# (both is.character() and as.character() keep plain vector semantics).
+new_sas_listing <- function(lines) {
+  structure(lines, class = c("sas_listing", "character"))
+}
+
 # Listing lines of a list of ODS tables: consecutive tables of one template
 # kind share their listing renderer (BY lines included), runs joined by lst_c().
 ods_listing_lines_of <- function(tables) {
@@ -73,12 +79,13 @@ ods_listing_lines_of <- function(tables) {
 #' @param x A `sas_ods_table`, a `sas_ods` container, or a list of ODS tables.
 #' @param file `NULL` (return the lines), or a single path written with
 #'   `writeLines()` (returns the lines invisibly).
-#' @return A character vector of listing lines (invisibly when `file` is given).
+#' @return A `sas_listing` character vector of listing lines (invisibly when
+#'   `file` is given). `as.character()` gives the bare character vector; its
+#'   `print()` method writes the lines without quotes or row indices.
 #' @examples
 #' d <- data.frame(grp = c("a", "b"), x = c(1.5, 2.5))
 #' tbl <- sas_ods_table(d, name = "Summary")
-#' lines <- sas_ods_listing(tbl)
-#' substr(lines[1L], 1L, 40L)
+#' sas_ods_listing(tbl)
 #' f <- tempfile(fileext = ".txt")
 #' invisible(sas_ods_listing(tbl, file = f))
 #' @export
@@ -94,11 +101,11 @@ sas_ods_listing.default <- function(x, file = NULL) {
 
 #' @export
 sas_ods_listing.sas_ods <- function(x, file = NULL) {
-  lines <- ods_listing_lines_of(x@tables)
+  lines <- new_sas_listing(ods_listing_lines_of(x@tables))
   if (is.null(file)) {
     return(lines)
   }
-  writeLines(lines, file)
+  writeLines(as.character(lines), file)
   invisible(lines)
 }
 
@@ -109,12 +116,22 @@ sas_ods_listing.sas_ods_table <- function(x, file = NULL) {
 
 #' @export
 sas_ods_listing.list <- function(x, file = NULL) {
-  lines <- ods_listing_lines_of(x)
+  lines <- new_sas_listing(ods_listing_lines_of(x))
   if (is.null(file)) {
     return(lines)
   }
-  writeLines(lines, file)
+  writeLines(as.character(lines), file)
   invisible(lines)
+}
+
+# Print listing lines directly with one line per element and no quotes or
+# indices; an empty listing prints nothing.  Returns x invisibly.
+#' @export
+print.sas_listing <- function(x, ...) {
+  if (length(x)) {
+    cat(x, sep = "\n")
+  }
+  invisible(x)
 }
 
 S7::method(sas_ods_listing, sas_ods) <- sas_ods_listing.sas_ods
