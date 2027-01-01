@@ -43,6 +43,7 @@ ods_listing_lines_of <- function(tables) {
   if (!all(vapply(tables, ods_table_is, logical(1)))) {
     abort_unsupported("sas_ods_listing() expects ODS tables")
   }
+  tables <- ods_plain_prepare_tables(tables, "sas_ods_listing")
   tmpls <- vapply(tables, function(tb) ods_table_get(tb, "template"), "", USE.NAMES = FALSE)
   rl <- rle(tmpls)
   idx <- rep(seq_along(rl$lengths), rl$lengths)
@@ -62,21 +63,24 @@ ods_listing_lines_of <- function(tables) {
 
 #' Listing text of ODS tables
 #'
-#' Renders PRINT, REPORT and TABULATE ODS tables to listing text lines with the
-#' listing renderers of `sasonr.ods` (the package does not load or call the core
-#' package). Consecutive tables of the same template share one listing run.
-#' Session objects and results of `sas_run()` keep their `sas_ods_listing()`
-#' methods in the core package.
+#' Renders PRINT, REPORT and TABULATE ODS tables to listing text lines with
+#' the listing renderers of `sasonr.ods` (standalone, without any other
+#' `sasonr` package). Consecutive tables of the same template share one
+#' listing run. A plain data-frame `sas_ods_table()` with no procedure layout
+#' renders with the default layout derived from its columns, labels and
+#' formats.
 #'
 #' @param x A `sas_ods_table`, a `sas_ods` container, or a list of ODS tables.
 #' @param file `NULL` (return the lines), or a single path written with
 #'   `writeLines()` (returns the lines invisibly).
 #' @return A character vector of listing lines (invisibly when `file` is given).
 #' @examples
-#' \dontrun{
-#' # with tables from a result of a PROC PRINT, REPORT or TABULATE step
-#' o <- sasonr.ods::sas_ods_listing(tables)
-#' }
+#' d <- data.frame(grp = c("a", "b"), x = c(1.5, 2.5))
+#' tbl <- sas_ods_table(d, name = "Summary")
+#' lines <- sas_ods_listing(tbl)
+#' substr(lines[1L], 1L, 40L)
+#' f <- tempfile(fileext = ".txt")
+#' invisible(sas_ods_listing(tbl, file = f))
 #' @export
 sas_ods_listing <- function(x, file = NULL) UseMethod("sas_ods_listing")
 

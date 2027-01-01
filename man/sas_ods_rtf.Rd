@@ -19,25 +19,18 @@ A character vector of RTF text lines (invisibly when \code{file} is
 given).
 }
 \description{
-Plain function of data-first inputs (spec 26 section 9): renders PRINT,
-REPORT or TABULATE ODS tables to an RTF document as text lines, without a
-session or the core package. \code{x} is an ODS table (\code{sas_ods_table}), a list of
-ODS tables or a \code{sas_ods} container (\code{x@tables}). The \code{style} is a style
-name (default \code{"RTF"}) or a \code{sas_style} object; unknown styles fail loud.
-Other table templates fail loud with \code{sasonr_unsupported}.
+Renders PRINT, REPORT or TABULATE ODS tables to an RTF document as text
+lines (standalone, without any other \code{sasonr} package). \code{x} is an ODS table
+(\code{sas_ods_table}), a list of ODS tables or a \code{sas_ods} container (\code{x@tables}).
+A plain data-frame \code{sas_ods_table()} with no procedure layout renders with
+the default layout derived from its columns, labels and formats. The
+\code{style} is a style name (default \code{"RTF"}) or a \code{sas_style} object; unknown
+styles and other table templates fail loud with \code{sasonr_unsupported}.
 }
 \examples{
-# minimal PRINT table options for one numeric column
-opts <- list(print = list(
-  cols = list(list(name = "x", head = "x", char = FALSE, obs = FALSE, minw = 1L)),
-  text = list(list(values = c("1", "2"))),
-  sums = character(), data_label = "", last = TRUE, row_header = FALSE
-))
-tb <- sas_ods_table(
-  data.frame(x = c(1, 2)),
-  kind = "base.print",
-  options = opts
-)
-rtf <- sas_ods_rtf(tb, style = "RTF")
-substr(rtf[1L], 1L, 5L)
+tbl <- sas_ods_table(data.frame(x = c(1, 2)), name = "Summary")
+rtf <- sas_ods_rtf(tbl, style = "RTF")
+substr(rtf[1L], 1L, 40L)
+f <- tempfile(fileext = ".rtf")
+invisible(sas_ods_rtf(tbl, file = f))
 }

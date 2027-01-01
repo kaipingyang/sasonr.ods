@@ -42,7 +42,13 @@ template, its name, label and path, and its per-step context. Without a
 \code{template}, a default \code{base.print} template is derived from \code{data}
 (columns with their names and alignment, a one-level header of the column
 names, and no preformatted display or body plan). The helper arguments
-(\code{...}) are passed to the table template constructor.
+(\code{...}) are passed to the table template constructor. Such a default table
+with empty \code{options} renders to listing, RTF and HTML with a default
+layout derived from its columns: headers use the variable \code{label}
+attribute when present and non-empty (else the column name) and values use
+the format from the column's \code{haven_meta} metadata (\code{sas_var_meta()}) when
+present, or the BEST12. format for numbers; non-empty options without a
+procedure layout fail loud.
 }
 \details{
 \code{as.data.frame()} returns the raw data; \code{print()} shows the name, label,

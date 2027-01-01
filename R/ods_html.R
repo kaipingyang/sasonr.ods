@@ -918,6 +918,12 @@ render_html_grid <- function(cells, nrow, nhead, summary) {
 #' @noRd
 render_html <- function(table) {
   template <- ods_table_get(table, "template") %||% ""
+  if (ods_plain_table_p(table)) {
+    return(ods_plain_html_table(table))
+  }
+  if (identical(template, "base.print") && is.null(ods_table_get(table, "print"))) {
+    abort_unsupported("sas_ods_html for a base.print table with unsupported or incomplete options")
+  }
   tpl <- html_templates[[template]]
   if (!is.null(tpl)) {
     return(tpl(table))
@@ -1075,7 +1081,7 @@ render_html_output <- function(o, anchors = NULL) {
   out <- c(
     paste0('<div class="sas-proc ', if (isFALSE(o$center)) "sas-left" else "sas-center", '">'),
     if (length(o$titles)) paste0('<div class="sas-title">', html_escape(o$titles), "</div>"),
-    if (!isFALSE(o$proctitle) && html_proctitle(o$proc)) {
+    if (!isFALSE(o$proctitle) && nzchar(o$proc) && html_proctitle(o$proc)) {
       paste0('<div class="sas-proctitle">The ', html_escape(toupper(o$proc)), " Procedure</div>")
     }
   )
@@ -1101,47 +1107,35 @@ render_html_output <- function(o, anchors = NULL) {
   )
 }
 
-#' The output of the HTML destination
+#' Render ODS tables as an HTML document
 #'
-#' On a result, `sas_ods_html()` gives the procedure output of the result as
-#' an HTML document: one table per ODS table, under the titles, the procedure
-#' title and the BY lines.  Tables go to the HTML destination while it is
-#' open: it is open when a program starts, `ODS HTML CLOSE;` closes it and
-#' `ODS HTML;` opens it again.
+#' `sas_ods_html()` renders ODS tables to one self-contained HTML document as
+#' a character string (the style sheet of the package is embedded).  It is a
+#' public standalone renderer: `x` can be a `sas_ods_table`, an `sas_ods`
+#' container or a list of `sas_ods_table` objects.  A plain data-frame
+#' `sas_ods_table()` built with no procedure layout renders with the default
+#' layout derived from its columns, variable labels and formats.  Other
+#' packages register methods for their own result and session classes.
 #'
-#' On a session it gives what the HTML destination opened by
-#' `sas_ods_open(s, "html", file = )` (`ODS HTML FILE=`) received so far,
-#' before `sas_ods_close()` writes its file; with no such destination open it
-#' is an error.
+#' When `file` is `NULL` the HTML string is returned; when `file` is a single
+#' path the document is written there and returned invisibly.
 #'
 #' The style sheet is `system.file("css", "sasonr.css", package = "sasonr.ods")`;
 #' the document embeds it.
-#' @param x A result of `sas_run()`, of a procedure (`sas_proc_means()`),
-#'   an ODS table of a program result (`res$ods`), or a session
-#'   (`sas_session()`).
+#' @param x A `sas_ods_table`, a `sas_ods` container, or a list of
+#'   `sas_ods_table` objects (other packages also support their result and
+#'   session classes).
 #' @param file `NULL`, or a path: the document is written there.
 #' @return The document as one string (invisibly when `file` is given).
 #' @examples
-#' \dontrun{
-#' res <- sas_run(
-#'   "
-#' data a;
-#'   input grp $ x;
-#'   datalines;
-#' a 1
-#' a 2
-#' b 4
-#' ;
-#' run;
-#' proc means data=a;
-#'   class grp;
-#'   var x;
-#' run;
-#' "
-#' )
-#' doc <- sas_ods_html(res)
+#' d <- data.frame(grp = c("a", "b"), x = c(1.5, 2.5))
+#' attr(d$x, "label") <- "Value"
+#' tbl <- sas_ods_table(d, name = "Summary", label = "Summary statistics")
+#' doc <- sas_ods_html(tbl)
 #' substr(doc, 1, 60)
-#' }
+#' o <- sas_ods(list(tbl))
+#' f <- tempfile(fileext = ".html")
+#' invisible(sas_ods_html(o, file = f))
 #' @export
 sas_ods_html <- function(x, file = NULL) UseMethod("sas_ods_html")
 

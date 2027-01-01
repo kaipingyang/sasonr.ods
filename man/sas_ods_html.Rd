@@ -2,14 +2,14 @@
 % Please edit documentation in R/ods_html.R
 \name{sas_ods_html}
 \alias{sas_ods_html}
-\title{The output of the HTML destination}
+\title{Render ODS tables as an HTML document}
 \usage{
 sas_ods_html(x, file = NULL)
 }
 \arguments{
-\item{x}{A result of \code{sas_run()}, of a procedure (\code{sas_proc_means()}),
-an ODS table of a program result (\code{res$ods}), or a session
-(\code{sas_session()}).}
+\item{x}{A \code{sas_ods_table}, a \code{sas_ods} container, or a list of
+\code{sas_ods_table} objects (other packages also support their result and
+session classes).}
 
 \item{file}{\code{NULL}, or a path: the document is written there.}
 }
@@ -17,40 +17,28 @@ an ODS table of a program result (\code{res$ods}), or a session
 The document as one string (invisibly when \code{file} is given).
 }
 \description{
-On a result, \code{sas_ods_html()} gives the procedure output of the result as
-an HTML document: one table per ODS table, under the titles, the procedure
-title and the BY lines.  Tables go to the HTML destination while it is
-open: it is open when a program starts, \verb{ODS HTML CLOSE;} closes it and
-\verb{ODS HTML;} opens it again.
+\code{sas_ods_html()} renders ODS tables to one self-contained HTML document as
+a character string (the style sheet of the package is embedded).  It is a
+public standalone renderer: \code{x} can be a \code{sas_ods_table}, an \code{sas_ods}
+container or a list of \code{sas_ods_table} objects.  A plain data-frame
+\code{sas_ods_table()} built with no procedure layout renders with the default
+layout derived from its columns, variable labels and formats.  Other
+packages register methods for their own result and session classes.
 }
 \details{
-On a session it gives what the HTML destination opened by
-\code{sas_ods_open(s, "html", file = )} (\verb{ODS HTML FILE=}) received so far,
-before \code{sas_ods_close()} writes its file; with no such destination open it
-is an error.
+When \code{file} is \code{NULL} the HTML string is returned; when \code{file} is a single
+path the document is written there and returned invisibly.
 
 The style sheet is \code{system.file("css", "sasonr.css", package = "sasonr.ods")};
 the document embeds it.
 }
 \examples{
-\dontrun{
-res <- sas_run(
-  "
-data a;
-  input grp $ x;
-  datalines;
-a 1
-a 2
-b 4
-;
-run;
-proc means data=a;
-  class grp;
-  var x;
-run;
-"
-)
-doc <- sas_ods_html(res)
+d <- data.frame(grp = c("a", "b"), x = c(1.5, 2.5))
+attr(d$x, "label") <- "Value"
+tbl <- sas_ods_table(d, name = "Summary", label = "Summary statistics")
+doc <- sas_ods_html(tbl)
 substr(doc, 1, 60)
-}
+o <- sas_ods(list(tbl))
+f <- tempfile(fileext = ".html")
+invisible(sas_ods_html(o, file = f))
 }

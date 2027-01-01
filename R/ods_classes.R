@@ -1189,7 +1189,13 @@ sas_style_new <- function(name, elements, fonts = NULL, colors = NULL, parent = 
 #' `template`, a default `base.print` template is derived from `data`
 #' (columns with their names and alignment, a one-level header of the column
 #' names, and no preformatted display or body plan). The helper arguments
-#' (`...`) are passed to the table template constructor.
+#' (`...`) are passed to the table template constructor. Such a default table
+#' with empty `options` renders to listing, RTF and HTML with a default
+#' layout derived from its columns: headers use the variable `label`
+#' attribute when present and non-empty (else the column name) and values use
+#' the format from the column's `haven_meta` metadata (`sas_var_meta()`) when
+#' present, or the BEST12. format for numbers; non-empty options without a
+#' procedure layout fail loud.
 #'
 #' `as.data.frame()` returns the raw data; `print()` shows the name, label,
 #' path, data shape and context.

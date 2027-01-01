@@ -16,15 +16,18 @@ sas_ods_listing(x, file = NULL)
 A character vector of listing lines (invisibly when \code{file} is given).
 }
 \description{
-Renders PRINT, REPORT and TABULATE ODS tables to listing text lines with the
-listing renderers of \code{sasonr.ods} (the package does not load or call the core
-package). Consecutive tables of the same template share one listing run.
-Session objects and results of \code{sas_run()} keep their \code{sas_ods_listing()}
-methods in the core package.
+Renders PRINT, REPORT and TABULATE ODS tables to listing text lines with
+the listing renderers of \code{sasonr.ods} (standalone, without any other
+\code{sasonr} package). Consecutive tables of the same template share one
+listing run. A plain data-frame \code{sas_ods_table()} with no procedure layout
+renders with the default layout derived from its columns, labels and
+formats.
 }
 \examples{
-\dontrun{
-# with tables from a result of a PROC PRINT, REPORT or TABULATE step
-o <- sasonr.ods::sas_ods_listing(tables)
-}
+d <- data.frame(grp = c("a", "b"), x = c(1.5, 2.5))
+tbl <- sas_ods_table(d, name = "Summary")
+lines <- sas_ods_listing(tbl)
+substr(lines[1L], 1L, 40L)
+f <- tempfile(fileext = ".txt")
+invisible(sas_ods_listing(tbl, file = f))
 }
