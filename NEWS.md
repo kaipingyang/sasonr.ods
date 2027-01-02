@@ -1,3 +1,10 @@
+# sasonr.ods (development version)
+
+* `sas_ods` values now support `names()` for the ODS TRACE table names and
+  `[[` for reading one table's data set by table name (from `@output`, so
+  repeated table names are stacked) or by positive table position (the
+  table's `@data`).
+
 # sasonr.ods 0.0.0.9012
 
 * Breaking: the public style constructor `sas_style()` is renamed to

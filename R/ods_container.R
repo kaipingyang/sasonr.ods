@@ -39,11 +39,22 @@ sas_ods_output_default <- function(tables) {
 #'
 #' @param tables A `sas_ods_table` or a list of `sas_ods_table` objects.
 #' @return A `sas_ods` S7 value object.
+#' @details
+#' `names(x)` returns the ODS TRACE table names (the same character vector as
+#' `x@names`). `x[[i]]` returns one table's data set as a data frame, not a
+#' `sas_ods_table` object: with one string `i` it returns `x@output[[i]]` (so
+#' repeated table names are stacked and a subclass's `@output` getter is used),
+#' and with one positive whole number `i` it returns the `@data` of the table
+#' at position `i` in `x@tables`. An unknown table name fails with an error
+#' listing the available table names; other subscript types also fail.
 #' @examples
 #' a <- sas_ods_table(data.frame(x = c(1, 2)), name = "Summary")
 #' o <- sas_ods(list(a))
 #' o@names
 #' o@output$Summary
+#' names(o)
+#' o[["Summary"]]
+#' o[[1]]
 #' @export
 sas_ods <- S7::new_class(
   "sas_ods",
@@ -83,3 +94,56 @@ sas_ods <- S7::new_class(
     NULL
   }
 )
+
+# Base-generic methods for reaching table data sets by name or position.
+# Character `i` reads `@output` (so a subclass `@output` getter and stacked
+# repeated names are respected); positive whole `i` reads that table's
+# `@data`. Both return the data frame itself, not a `sas_ods_table`.
+
+S7::method(names, sas_ods) <- function(x) {
+  x@names
+}
+
+S7::method(`[[`, sas_ods) <- function(x, i, ...) {
+  if (is.character(i) && length(i) == 1L && !is.na(i)) {
+    out <- x@output
+    if (!(i %in% names(out))) {
+      known <- names(out)
+      rlang::abort(
+        paste0(
+          "Unknown ODS table name ",
+          encodeString(i, quote = '"'),
+          ": available table names are ",
+          if (length(known)) paste(known, collapse = ", ") else "(none)"
+        ),
+        class = "sasonr_error"
+      )
+    }
+    return(out[[i]])
+  }
+  if (
+    is.numeric(i) &&
+      length(i) == 1L &&
+      !is.na(i) &&
+      is.finite(i) &&
+      i >= 1 &&
+      i == round(i)
+  ) {
+    return(x@tables[[i]]@data)
+  }
+  rlang::abort(
+    "`i` must be one table name (a string) or one positive table position",
+    class = "sasonr_error"
+  )
+}
+
+# `S7::method<-` on a base generic leaves an S7 external generic under the
+# generic's name in the package namespace (see `ods_classes.R`). Remove those
+# local bindings so `names()` and `[[` on ordinary R objects are not shadowed
+# under `pkgload::load_all()`; `.onLoad` calls `S7::methods_register()`.
+if (exists("names", inherits = FALSE)) {
+  rm(names)
+}
+if (exists("[[", inherits = FALSE)) {
+  rm("[[")
+}

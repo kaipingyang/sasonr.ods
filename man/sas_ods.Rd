@@ -20,9 +20,21 @@ name occurs more than once), \verb{@listing} (listing text lines rendered by ODS
 for PRINT, REPORT and TABULATE tables), \verb{@names} and \verb{@paths} (ODS TRACE names
 and paths).
 }
+\details{
+\code{names(x)} returns the ODS TRACE table names (the same character vector as
+\code{x@names}). \code{x[[i]]} returns one table's data set as a data frame, not a
+\code{sas_ods_table} object: with one string \code{i} it returns \code{x@output[[i]]} (so
+repeated table names are stacked and a subclass's \verb{@output} getter is used),
+and with one positive whole number \code{i} it returns the \verb{@data} of the table
+at position \code{i} in \code{x@tables}. An unknown table name fails with an error
+listing the available table names; other subscript types also fail.
+}
 \examples{
 a <- sas_ods_table(data.frame(x = c(1, 2)), name = "Summary")
 o <- sas_ods(list(a))
 o@names
 o@output$Summary
+names(o)
+o[["Summary"]]
+o[[1]]
 }
