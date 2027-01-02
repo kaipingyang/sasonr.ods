@@ -1,0 +1,8 @@
+pandoc: 2.9.2.1
+pkgdown: 2.2.1
+pkgdown_sha: ~
+articles: {}
+last_built: 2027-01-02T05:43Z
+urls:
+  reference: https://kaipingyang.github.io/sasonr.ods/reference
+  article: https://kaipingyang.github.io/sasonr.ods/articles
